@@ -6,6 +6,7 @@
 <meta name="author" content="Sohit Shaikh">
 <meta name="copyright" content="2026 JVM CBSE &amp; FOUNDATION, Murud. All rights reserved.">
 <meta name="theme-color" content="#0c3472">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JVM Attendance">
@@ -23,12 +24,7 @@
   --soft:#e6eef8; --redsoft:#f7e1e4;
   --font:"Mukta","Noto Sans Devanagari","Devanagari Sangam MN","Kohinoor Devanagari","Nirmala UI",system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --homebg:#0d1424; --bg:#0d1424; --surface:#151e33; --fg:#e8edf8; --muted:#9aa7c4; --line:#2a3656;
-  --blue:#7ea6ec; --blue-ink:#0d1424; --red:#e0677a; --red-ink:#0d1424; --ok:#58c58c; --ok-ink:#0d1424; --warn:#e3b04a; --soft:#1b2744; --redsoft:#3a1f2c; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --homebg:#0d1424; --bg:#0d1424; --surface:#151e33; --fg:#e8edf8; --muted:#9aa7c4; --line:#2a3656;
-  --blue:#7ea6ec; --blue-ink:#0d1424; --red:#e0677a; --red-ink:#0d1424; --ok:#58c58c; --ok-ink:#0d1424; --warn:#e3b04a; --soft:#1b2744; --redsoft:#3a1f2c; color-scheme:dark}
+:root{color-scheme:light}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;
   padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -223,6 +219,11 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 
 body{padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
 body.home{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
+
+/* the home page stays white and light in every phone theme, so the logo and title are always clear */
+body.home{background:#ffffff}
+html:has(body.home){background:#ffffff}
+#home{--surface:#ffffff;--fg:#14213d;--muted:#5b6784;--line:#d9dfec;--blue:#0c3472;--blue-ink:#ffffff;--red:#8c1426;--ok:#1f7a4d;--warn:#9a5b00;--soft:#e6eef8;--redsoft:#f7e1e4;color-scheme:light}
 </style>
 
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -243,7 +244,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 37 &middot; 4 Nov 2026</p>
+    <p class="ver" id="ver">App version 41 &middot; Updated 27 Nov 2026</p>
   </footer>
 </section>
 <section id="classScr" class="screen" hidden>
@@ -710,7 +711,7 @@ function afterDelete(msg){
 armed($('delOne'), () => { delRec(rk(date,cls)); afterDelete(`Deleted: Class ${cls}, ${dateLabel(date)}.`); });
 armed($('delAll'), () => { CLASSES.forEach(c => delRec(rk(date,c))); afterDelete(`Deleted all classes for ${dateLabel(date)}.`); });
 $('optClass').addEventListener('change', () => { manual = false; renderMark(); });
-$('optWarn').addEventListener('change', () => { LS.set('jvm-att-warn', $('optWarn').checked ? '1' : '0'); manual = false; renderMark(); });
+$('optWarn').addEventListener('change', () => { LS.set('jvm-att-warn2', $('optWarn').checked ? '1' : '0'); manual = false; renderMark(); });
 $('msg').addEventListener('input', () => { manual = true; renderMark(); });
 $('regen').addEventListener('click', e => { e.preventDefault(); manual = false; renderMark(); });
 $('wa').addEventListener('click', () => { ensureSaved(); $('wa').href = 'https://wa.me/?text=' + encodeURIComponent($('msg').value); });
@@ -837,6 +838,7 @@ function goHome(){
 function openClass(c){
   date = istToday(); month = date.slice(0,7); example = false; absent = new Set();
   setClass(c); $('clsTitle').textContent = 'Class ' + c; leaveOk = false; show('class');
+  try { doSync(); } catch(e){}   // pull the latest records so the 3-day check sees every earlier day
 }
 function openAdmin(){
   adminOn = false; $('adBody').hidden = true; $('adLogin').hidden = false; $('adPw').value = '';
@@ -1077,7 +1079,7 @@ window.addEventListener('error', e => { if (e && e.message) $('errBar').hidden =
 // start: today's date, an example absence list (not saved until you tap Save)
 buildTabs(); buildGrid();
 $('month').value = month;
-$('optWarn').checked = LS.get('jvm-att-warn','1') !== '0';
+$('optWarn').checked = LS.get('jvm-att-warn2','1') !== '0';
 { const lp = LS.get('jvm-att-low',''); if (lp) $('lowPct').value = lp; }
 const saved0 = rec[rk(date,cls)];
 if (saved0){ example = false; loadDay(); } else { example = false; }
@@ -1085,7 +1087,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 37;
+const APP_V = 41;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
