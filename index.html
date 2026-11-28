@@ -267,7 +267,7 @@ details.edit>summary .hint{display:block;font-weight:400}
 /* ---- v54 UI polish ---- */
 .shift{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.shift input{flex:1;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-align:center;min-width:0}.shift .btn{padding:8px 16px;font-size:1.3rem;line-height:1}.shift .btn[disabled]{opacity:.4}
 .dayrow{display:flex;flex-wrap:wrap;gap:5px}.dchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:36px;height:40px;border-radius:9px;background:#e4f3ea;color:var(--ok);font-weight:700;font-size:.9rem;line-height:1}.dchip small{font-size:.6rem;font-weight:500;margin-top:2px}.dchip.ab{background:var(--redsoft);color:var(--red)}
-.rt .link{white-space:normal;text-align:left;font-size:.8rem;line-height:1.2}.rt2 .nm{min-width:140px;max-width:140px;white-space:normal}.rt2 th,.rt2 td{padding:5px 4px}
+.rt .link{white-space:normal;text-align:left;font-size:.8rem;line-height:1.2}.tw{touch-action:pan-x pan-y;overscroll-behavior-x:contain}.rt2 .nm{min-width:140px;max-width:140px;white-space:normal}.rt2 th,.rt2 td{padding:5px 4px}
 body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{gap:5px!important}.home .sub{font-size:.85rem!important;margin:0!important}#todayLine{font-size:.8rem!important;margin:0!important}.home .syncline{font-size:.74rem!important}.home-logo{width:min(40vw,160px,22vh)!important}
 .mcard{display:flex!important;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 12px!important;border-radius:14px!important;box-shadow:0 2px 8px rgba(12,52,114,.08)}
 .mcard .mi{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.25rem;background:#eaf0fb}
@@ -320,7 +320,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 56 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 57 &middot; Updated 28 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -476,10 +476,10 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
       <div class="chips" id="tTabs" role="group" aria-label="Class"></div>
       <div class="pane" id="tstList">
         <div class="addbox">
-          <div class="lbl">Result sheets and report cards (PDF download)</div>
+          <div class="lbl">Result sheets and scorecards (PDF download)</div>
           <select id="prTest" class="srch selx" aria-label="Test"></select>
-          <div class="row"><button class="btn" id="prSheet" type="button">Result sheet (this class)</button><button class="btn" id="prSheetAll" type="button">Result sheets (all classes)</button><button class="btn" id="prCards" type="button">Report cards (this class)</button></div>
-          <p class="hint" style="margin:0">Choose All tests or one test above. The PDF is saved to your Downloads. Result sheets are A4 landscape; report cards are one page per student.</p>
+          <div class="row"><button class="btn" id="prSheet" type="button">Result sheet (this class)</button><button class="btn" id="prSheetAll" type="button">Result sheets (all classes)</button><button class="btn" id="prCards" type="button">Scorecards (this class)</button></div>
+          <p class="hint" style="margin:0">Choose All tests or one test above. The PDF is saved to your Downloads. Result sheets are A4 landscape; scorecards are two per A4 page, ready to cut.</p>
           <p class="toast" id="toastPr" role="status"></p>
         </div>
         <div class="addbox">
@@ -1430,8 +1430,10 @@ $('vw_stu').addEventListener('click', e => {
 // ---------- direct PDF generation (no print dialog needed) ----------
 const PDFW = (() => {
   const mc = document.createElement('canvas').getContext('2d');
-  const wid = (t, size, bold) => { mc.font = (bold ? 'bold ' : '') + size + 'px Helvetica, Arial, sans-serif'; return mc.measureText(t).width; };
-  const clean = t => String(t == null ? '' : t).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/·/g, '-').replace(/[^\x20-\x7e]/g, '?');
+  const FONTS = {F1: '', F2: 'bold ', F3: '', F4: 'bold ', F5: 'italic bold ', F6: 'italic '};
+  const FAM = {F1: 'Helvetica, Arial, sans-serif', F2: 'Helvetica, Arial, sans-serif', F3: '"Times New Roman", Times, serif', F4: '"Times New Roman", Times, serif', F5: '"Times New Roman", Times, serif', F6: '"Times New Roman", Times, serif'};
+  const wid = (t, size, bold, fk) => { fk = fk || (bold ? 'F2' : 'F1'); mc.font = FONTS[fk] + size + 'px ' + FAM[fk]; return mc.measureText(t).width; };
+  const clean = t => String(t == null ? '' : t).replace(/[–—]/g, '-').replace(/[‘’]/g, '\x92').replace(/·/g, '-').replace(/[^\x20-\x7e\x92]/g, '?');
   const esc = t => clean(t).replace(/([\\()])/g, '\\$1');
   const latin = str => { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b; };
   const f = n => (Math.round(n * 100) / 100).toString();
@@ -1448,13 +1450,16 @@ const PDFW = (() => {
     constructor(){ this.pages = []; this.logo = logoJpeg(); }
     add(w, h){ this.pg = {w, h, ops: []}; this.pages.push(this.pg); return this.pg; }
     text(x, y, t, o = {}){
-      const size = o.size || 10, bold = !!o.bold, s = clean(t); let w = wid(s, size, bold), xx = x;
+      const size = o.size || 10, bold = !!o.bold, s = clean(t), fk = o.font || (bold ? 'F2' : 'F1'); let w = wid(s, size, bold, fk), xx = x;
       if (o.align === 'c') xx = x + (o.w - w) / 2; else if (o.align === 'r') xx = x + o.w - w;
-      this.pg.ops.push(`BT ${col(o.color || [20, 33, 61])}/${bold ? 'F2' : 'F1'} ${size} Tf ${f(xx)} ${f(this.pg.h - y)} Td (${esc(t)}) Tj ET`);
+      this.pg.ops.push(`BT ${col(o.color || [20, 33, 61])}/${fk} ${size} Tf ${f(xx)} ${f(this.pg.h - y)} Td (${esc(t)}) Tj ET`);
     }
     fit(t, w, size, bold){ let s = clean(t); if (wid(s, size, bold) <= w) return s; while (s.length > 1 && wid(s + '..', size, bold) > w) s = s.slice(0, -1); return s + '..'; }
     rect(x, y, w, h, fill, stroke){ this.pg.ops.push(`${fill ? col(fill) : ''}${stroke ? col(stroke, 1) + '0.5 w ' : ''}${f(x)} ${f(this.pg.h - y - h)} ${f(w)} ${f(h)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`); }
     line(x1, y1, x2, y2, c, lw){ this.pg.ops.push(`${col(c || [154, 167, 189], 1)}${lw || 0.6} w ${f(x1)} ${f(this.pg.h - y1)} m ${f(x2)} ${f(this.pg.h - y2)} l S`); }
+    rrect(x, y, w, h, r, c, lw){ const k = r * 0.5523, Y = this.pg.h - y; const p = [[x + r, Y], [x + w - r, Y]]; this.pg.ops.push(`${col(c, 1)}${lw} w ${f(x + r)} ${f(Y)} m ${f(x + w - r)} ${f(Y)} l ${f(x + w - r + k)} ${f(Y)} ${f(x + w)} ${f(Y - r + k)} ${f(x + w)} ${f(Y - r)} c ${f(x + w)} ${f(Y - h + r)} l ${f(x + w)} ${f(Y - h + r - k)} ${f(x + w - r + k)} ${f(Y - h)} ${f(x + w - r)} ${f(Y - h)} c ${f(x + r)} ${f(Y - h)} l ${f(x + r - k)} ${f(Y - h)} ${f(x)} ${f(Y - h + r - k)} ${f(x)} ${f(Y - h + r)} c ${f(x)} ${f(Y - r)} l ${f(x)} ${f(Y - r + k)} ${f(x + r - k)} ${f(Y)} ${f(x + r)} ${f(Y)} c S`); }
+    dash(x1, y, x2, c){ this.pg.ops.push(`${col(c, 1)}1 w [5 3] 0 d ${f(x1)} ${f(this.pg.h - y)} m ${f(x2)} ${f(this.pg.h - y)} l S [] 0 d`); }
+    wmark(x, y, w, h, a){ if (this.logo) this.pg.ops.push(`q /GS1 gs ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(this.pg.h - y - h)} cm /Im1 Do Q`.replace('GS1', a)); }
     image(x, y, w, h){ if (this.logo) this.pg.ops.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(this.pg.h - y - h)} cm /Im1 Do Q`); }
     letterhead(x, y, W, title, sub){
       const lg = this.logo, lh = 44, lw = lg ? lh * lg.w / lg.h : 0;
@@ -1488,20 +1493,19 @@ const PDFW = (() => {
     }
     blob(){
       const chunks = [], offs = []; let pos = 0; const put = b => { chunks.push(b); pos += b.length; };
-      const N = this.pages.length, base = 6; // 1 catalog,2 pages,3 F1,4 F2,5 image
+      const N = this.pages.length, base = 10; // 1 catalog,2 pages,3-8 fonts,9 image
       const objStart = n => { offs[n] = pos; put(latin(n + ' 0 obj\n')); };
       put(latin('%PDF-1.4\n'));
       objStart(1); put(latin('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'));
       objStart(2); put(latin('<< /Type /Pages /Count ' + N + ' /Kids [' + this.pages.map((p, i) => (base + i * 2 + 1) + ' 0 R').join(' ') + '] >>\nendobj\n'));
-      objStart(3); put(latin('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n'));
-      objStart(4); put(latin('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n'));
-      objStart(5);
+      ['Helvetica', 'Helvetica-Bold', 'Times-Roman', 'Times-Bold', 'Times-BoldItalic', 'Times-Italic'].forEach((nm, i) => { objStart(3 + i); put(latin('<< /Type /Font /Subtype /Type1 /BaseFont /' + nm + ' /Encoding /WinAnsiEncoding >>\nendobj\n')); });
+      objStart(9);
       if (this.logo){ put(latin(`<< /Type /XObject /Subtype /Image /Width ${this.logo.w} /Height ${this.logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${this.logo.bytes.length} >>\nstream\n`)); put(this.logo.bytes); put(latin('\nendstream\nendobj\n')); }
       else put(latin('<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0 >>\nstream\n\nendstream\nendobj\n'));
       this.pages.forEach((p, i) => {
         const c = latin(p.ops.join('\n')), cn = base + i * 2, pn = cn + 1;
         objStart(cn); put(latin(`<< /Length ${c.length} >>\nstream\n`)); put(c); put(latin('\nendstream\nendobj\n'));
-        objStart(pn); put(latin(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.w} ${p.h}] /Contents ${cn} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> >>\nendobj\n`));
+        objStart(pn); put(latin(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.w} ${p.h}] /Contents ${cn} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R /F6 8 0 R >> /XObject << /Im1 9 0 R >> /ExtGState << /GS1 << /ca 0.03 >> /GS2 << /ca 0.05 >> >> >> >>\nendobj\n`));
       });
       const total = base + N * 2, xr = pos; let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
       for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
@@ -1561,12 +1565,59 @@ function pdfSheetFile(classes, only, tid){
   const nm = classes.length === 1 ? 'Class_' + classes[0] : 'All_Classes';
   saveBlob(`Result_${nm}_${only ? safeName(only) : 'All_Tests'}.pdf`, doc.blob(), tid);
 }
+
+const SUBFULL = {Maths: 'Mathematics'};
+function scorecard(doc, c, x, P, only, X, Y, titleText){
+  const W = 525, H = 370, NAVY = [12, 52, 114], RED = [140, 20, 38], BLK = [0, 0, 0], HD = [230, 238, 248], TT = [250, 235, 238], FS = 12;
+  const idx = P.gs.map((g, i) => i).filter(i => !only || P.gs[i].name === only), gs = idx.map(i => P.gs[i]);
+  doc.wmark(X + 129, Y + 59, 267, 267, 'GS1');
+  doc.rrect(X, Y, W, H, 11.3, NAVY, 1.5);
+  const lg = doc.logo; if (lg) doc.image(X + 23, Y + 7.6, 105, 105 * lg.h / lg.w);
+  const cx = X + 312;
+  doc.text(cx - 200, Y + 35, "Rural Education Society’s", {font: 'F4', size: 14.4, align: 'c', w: 400});
+  doc.text(cx - 200, Y + 56, 'JVM CBSE & FOUNDATION', {font: 'F4', size: 24.9, color: NAVY, align: 'c', w: 400});
+  doc.text(cx - 200, Y + 75, 'MURUD, TQ AND DIST. LATUR', {font: 'F4', size: 14.4, color: RED, align: 'c', w: 400});
+  doc.text(cx - 200, Y + 94.5, titleText, {font: 'F5', size: 17.3, align: 'c', w: 400});
+  doc.rect(X + 14.8, Y + 116.2, 496, 1.2, NAVY, null);
+  doc.text(X + 14.8, Y + 130, "Student’s Name:", {font: 'F4', size: FS}); doc.text(X + 103.3, Y + 130, x.en, {font: 'F4', size: FS});
+  doc.text(X + 289, Y + 130, 'Class: ' + c, {font: 'F4', size: FS});
+  doc.text(X, Y + 130, 'Exam Seat Number: ' + (c * 10000 + x.r), {font: 'F4', size: FS, align: 'r', w: 510.8});
+  const tx = X + 14.8, many = gs.length > 1, subW = 78.5, nC = gs.length + (many ? 1 : 0), cw = (496 - subW) / nC, tw = subW + cw * nC, rh = 20, bl = 14.2; let ty = Y + 153.4;
+  const subs = [...new Set(gs.flatMap(g => g.tests.map(t => t.subj)))].sort(subSort);
+  const cell = (px, py, w, fill) => doc.rect(px, py, w, rh, fill || null, BLK);
+  const ctr = (i, py, t, o) => doc.text(tx + subW + i * cw, py + bl, t, Object.assign({font: 'F3', size: FS, align: 'c', w: cw}, o));
+  cell(tx, ty, subW, HD); doc.text(tx + 6.5, ty + bl, 'Subject', {font: 'F4', size: FS, color: NAVY});
+  gs.forEach((g, i) => { cell(tx + subW + i * cw, ty, cw, HD); ctr(i, ty, g.name, {font: 'F4', color: NAVY}); });
+  if (many){ cell(tx + subW + gs.length * cw, ty, cw, HD); ctr(gs.length, ty, 'Total Marks', {font: 'F4', color: NAVY}); }
+  ty += rh;
+  subs.forEach(sb => {
+    cell(tx, ty, subW); doc.text(tx + 6.5, ty + bl, SUBFULL[sb] || sb, {font: 'F4', size: FS, color: NAVY});
+    let got = 0, mx = 0;
+    gs.forEach((g, i) => { const t = g.tests.find(z => z.subj === sb), v = t ? marksOf(t.id)[x.r] : undefined; cell(tx + subW + i * cw, ty, cw);
+      let txt = '-'; if (t){ if (typeof v === 'number'){ txt = v + ' / ' + t.total; got += v; mx += t.total; } else txt = (v === 'A' ? 'AB' : '-') + ' / ' + t.total; }
+      ctr(i, ty, txt); });
+    if (many){ cell(tx + subW + gs.length * cw, ty, cw); ctr(gs.length, ty, mx ? got + ' / ' + mx : 'AB'); }
+    ty += rh;
+  });
+  cell(tx, ty, subW, TT); doc.text(tx + 6.5, ty + bl, 'Grand Total', {font: 'F4', size: FS, color: RED});
+  let G = 0, M = 0;
+  gs.forEach((g, i) => { const p = x.per[idx[i]]; G += p.got; M += p.mx; cell(tx + subW + i * cw, ty, cw, TT); ctr(i, ty, p.any ? p.got + ' / ' + p.mx : 'AB / ' + g.tests.reduce((a, t) => a + t.total, 0), {font: 'F4'}); });
+  if (many){ cell(tx + subW + gs.length * cw, ty, cw, TT); ctr(gs.length, ty, M ? G + ' / ' + M : 'AB', {font: 'F4', color: RED}); }
+  const pct = M ? Math.floor(G / M * 10000) / 100 : null;
+  doc.text(X + 14.4, Y + 279, 'Percentage:', {font: 'F4', size: 14.4}); doc.text(X + 14.4 + 77, Y + 279, pct == null ? '-' : pct.toFixed(2) + ' %', {font: 'F4', size: 14.4, color: RED});
+  doc.text(X + 14.4, Y + 322, "Parent’s Sign", {font: 'F4', size: FS}); doc.text(X, Y + 322, 'Administrative President', {font: 'F4', size: FS, align: 'r', w: 507.4});
+}
 function pdfCardsFile(c, only, tid, rollOnly){
   const P = classProgress(c); if (!P.gs.length) return toast(tid, 'No marks for this class yet.');
-  const doc = new PDFW.Doc();
-  [...P.ranked, ...P.list.filter(x => x.pct == null && x.att.h)].filter(x => !rollOnly || x.r === rollOnly).forEach(x => cardPdf(doc, c, x, P, only));
-  if (!doc.pages.length) return toast(tid, 'Nothing to print.');
-  saveBlob(rollOnly ? `Report_${safeName((rows(c).find(z => z[0] === rollOnly) || [0, 'Student'])[1])}_Class_${c}.pdf` : `Report_Cards_Class_${c}.pdf`, doc.blob(), tid);
+  const list = P.list.filter(x => (x.per.some(p => p.any) || x.att.h) && (!rollOnly || x.r === rollOnly)).sort((a, b) => a.r - b.r);
+  if (!list.length) return toast(tid, 'Nothing to print.');
+  const doc = new PDFW.Doc(), title = only ? only + ' Scorecard (2026-2027)' : 'First Term Scorecard (2026-2027)';
+  list.forEach((x, i) => {
+    if (i % 2 === 0) doc.add(595, 842);
+    const Y = i % 2 === 0 ? 12 : 454; scorecard(doc, c, x, P, only, 29.4, Y, title);
+    if (i % 2 === 0 && i + 1 < list.length) { doc.dash(28.3, 425.5, 567, [128, 128, 128]); doc.rect(268, 418, 60, 14, [255, 255, 255], null); doc.text(0, 429, 'Cut Here', {font: 'F6', size: 10, color: [110, 110, 110], align: 'c', w: 595}); }
+  });
+  saveBlob(rollOnly ? `Scorecard_${safeName((rows(c).find(z => z[0] === rollOnly) || [0, 'Student'])[1])}_Class_${c}.pdf` : `Scorecards_Class_${c}${only ? '_' + safeName(only) : ''}.pdf`, doc.blob(), tid);
 }
 let vtest = '';
 function renderTestsView(){
@@ -1627,14 +1678,14 @@ function renderAttView(){
   const st = rows(vcls).filter(x => isActive(x, today)).map(x => ({x, k: streakNow(vcls, x)})).filter(o => o.k >= 3).sort((p, q) => q.k - p.k);
   const stH = `<p class="label" style="margin:12px 0 0">Absent 3 or more days in a row${last ? ' (till ' + dshort(last) + ')' : ''}</p>` + (st.length ? `<ul class="names">${st.map(o => `<li><span>${nmBtn(o.x)} <span class="streak">${o.k} days</span></span></li>`).join('')}</ul>` : '<p class="hint">No student is absent for 3 or more days in a row.</p>');
   // ---- 3. whole month register
-  const R = report(vcls, ym), cols = R.days.map((d, i) => i).filter(i => R.days[i].held);
+  const R = report(vcls, ym), cols = R.days.map((d, i) => i);
   const low = R.list.filter(x => x.pct != null && x.pct < 75).length;
   let reg = '';
-  if (!cols.length) reg = `<p class="hint">No attendance was recorded for ${MONTHS[R.m - 1]} ${R.y}.</p>`;
+  if (!R.held) reg = `<p class="hint">No attendance was recorded for ${MONTHS[R.m - 1]} ${R.y}.</p>`;
   else {
-    reg = `<div class="tw"><table class="rt rt2"><thead><tr><th class="nm">Student</th><th>Abs.</th><th>%</th>${cols.map(i => `<th class="${R.days[i].dow === 0 ? 'sun' : ''}">${R.days[i].d}<br><span style="font-weight:400;font-size:.7rem">${DOW[R.days[i].dow][0]}</span></th>`).join('')}</tr></thead><tbody>` +
-      R.list.map(s => `<tr><td class="nm"><button class="link" type="button" data-r="${s.r}">${esc(s.en)}</button></td><td class="tot">${s.h ? s.a : '–'}</td><td class="tot${s.pct != null && s.pct < 75 ? ' lowp' : ''}">${fmt(s.pct)}</td>${cols.map(i => { const c = s.cells[i]; return `<td class="${c === 'A' ? 'a' : c === 'P' ? 'p' : ''}">${c === 'P' ? '·' : c}</td>`; }).join('')}</tr>`).join('') +
-      `</tbody><tfoot><tr><td class="nm">Absent each day</td><td></td><td></td>${cols.map(i => `<td>${R.dayAbs[i]}</td>`).join('')}</tr></tfoot></table></div><p class="hint">A = absent, dot = present. Tap a student's name for the full attendance record.</p>`;
+    reg = `<div class="tw"><table class="rt rt2"><thead><tr><th class="nm">Student</th><th>Abs.</th><th>%</th>${cols.map(i => `<th class="${R.days[i].hol ? 'hol' : R.days[i].dow === 0 ? 'sun' : ''}">${R.days[i].d}<br><span style="font-weight:400;font-size:.7rem">${DOW[R.days[i].dow][0]}</span></th>`).join('')}</tr></thead><tbody>` +
+      R.list.map(s => `<tr><td class="nm"><button class="link" type="button" data-r="${s.r}">${esc(s.en)}</button></td><td class="tot">${s.h ? s.a : '–'}</td><td class="tot${s.pct != null && s.pct < 75 ? ' lowp' : ''}">${fmt(s.pct)}</td>${cols.map(i => { const c = s.cells[i]; return `<td class="${c === 'A' ? 'a' : c === 'P' ? 'p' : c === 'H' ? 'h' : R.days[i].dow === 0 ? 'sun' : ''}">${c === 'P' ? '·' : c}</td>`; }).join('')}</tr>`).join('') +
+      `</tbody><tfoot><tr><td class="nm">Absent each day</td><td></td><td></td>${cols.map(i => `<td>${R.dayAbs[i]}</td>`).join('')}</tr></tfoot></table></div><p class="hint">A = absent, dot = present, H = holiday, blank = not taken. Swipe the table left or right to see all days. Tap a name for the full record.</p>`;
   }
   $('vw_att').innerHTML = `<p class="label" style="margin:0">Day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}${stH}
     <p class="label" style="margin:14px 0 0">Whole month</p>
@@ -1683,7 +1734,7 @@ function renderProfile(){
     gr.forEach((x, k) => { if (x.per[i].pct !== lp){ rk = k + 1; lp = x.per[i].pct; } if (x.r === vstu) mine = rk; });
     h += `<p class="label" style="margin:8px 0 0">${esc(g.name)} &middot; ${dshort(g.date)}</p><div class="tw"><table class="dt"><thead><tr><th>Subject</th><th>Marks</th><th>%</th><th>Class avg %</th></tr></thead><tbody>${gs.subs.map(f => { const v = marksOf(f.t.id)[vstu]; return `<tr><td>${esc(f.t.subj)}</td><td>${typeof v === 'number' ? v + ' / ' + f.t.total : v === 'A' ? 'Absent' : '–'}</td><td>${typeof v === 'number' ? fmt(v / f.t.total * 100) : '–'}</td><td>${fmt(f.st.avgPct)}</td></tr>`; }).join('')}<tr class="totr"><td>Total</td><td>${sc.any ? sc.got + ' / ' + sc.mx : '–'}</td><td>${fmt(sc.pct)}</td><td>${fmt(gs.avg)}</td></tr></tbody></table></div><p class="hint">${mine ? 'Rank in this test: ' + mine + ' of ' + gr.length : 'Did not appear'}</p>`;
   });
-  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi) and report card</p><select id="stuTest" class="srch selx" aria-label="Test"><option value="">All tests</option>${[...P.gs].reverse().map(g => `<option>${esc(g.name)}</option>`).join('')}</select><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button><button class="btn" id="stuPdf" type="button">Report card (PDF)</button></div><p class="toast" id="stuToast" role="status"></p>`;
+  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi) and report card</p><select id="stuTest" class="srch selx" aria-label="Test"><option value="">All tests</option>${[...P.gs].reverse().map(g => `<option>${esc(g.name)}</option>`).join('')}</select><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button><button class="btn" id="stuPdf" type="button">Scorecard (PDF)</button></div><p class="toast" id="stuToast" role="status"></p>`;
   $('vw_stu').innerHTML = h;
 }
 
@@ -1842,7 +1893,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 56;
+const APP_V = 57;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
