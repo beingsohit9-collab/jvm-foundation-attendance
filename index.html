@@ -265,6 +265,9 @@ details.edit>summary .hint{display:block;font-weight:400}
 }
 
 /* ---- v54 UI polish ---- */
+.shift{display:flex;gap:8px;align-items:center;margin:4px 0 8px}.shift input{flex:1;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-align:center;min-width:0}.shift .btn{padding:8px 16px;font-size:1.3rem;line-height:1}.shift .btn[disabled]{opacity:.4}
+.dayrow{display:flex;flex-wrap:wrap;gap:5px}.dchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:36px;height:40px;border-radius:9px;background:#e4f3ea;color:var(--ok);font-weight:700;font-size:.9rem;line-height:1}.dchip small{font-size:.6rem;font-weight:500;margin-top:2px}.dchip.ab{background:var(--redsoft);color:var(--red)}
+.rt .link{white-space:normal;text-align:left;font-size:.8rem;line-height:1.2}.rt2 .nm{min-width:140px;max-width:140px;white-space:normal}.rt2 th,.rt2 td{padding:5px 4px}
 body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{gap:5px!important}.home .sub{font-size:.85rem!important;margin:0!important}#todayLine{font-size:.8rem!important;margin:0!important}.home .syncline{font-size:.74rem!important}.home-logo{width:min(40vw,160px,22vh)!important}
 .mcard{display:flex!important;align-items:center;gap:14px;width:100%;text-align:left;padding:8px 12px!important;border-radius:14px!important;box-shadow:0 2px 8px rgba(12,52,114,.08)}
 .mcard .mi{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:1.25rem;background:#eaf0fb}
@@ -317,7 +320,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 54 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 56 &middot; Updated 28 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -473,10 +476,10 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
       <div class="chips" id="tTabs" role="group" aria-label="Class"></div>
       <div class="pane" id="tstList">
         <div class="addbox">
-          <div class="lbl">Print result sheets and report cards (save as PDF)</div>
+          <div class="lbl">Result sheets and report cards (PDF download)</div>
           <select id="prTest" class="srch selx" aria-label="Test"></select>
-          <div class="row"><button class="btn" id="prSheet" type="button">Class result sheet</button><button class="btn" id="prSheetAll" type="button">All classes sheets</button><button class="btn" id="prCards" type="button">Report cards (this class)</button></div>
-          <p class="hint" style="margin:0">Opens the print screen. Choose "Save as PDF" or print on A4. The result sheet is landscape; report cards are one page per student.</p>
+          <div class="row"><button class="btn" id="prSheet" type="button">Result sheet (this class)</button><button class="btn" id="prSheetAll" type="button">Result sheets (all classes)</button><button class="btn" id="prCards" type="button">Report cards (this class)</button></div>
+          <p class="hint" style="margin:0">Choose All tests or one test above. The PDF is saved to your Downloads. Result sheets are A4 landscape; report cards are one page per student.</p>
           <p class="toast" id="toastPr" role="status"></p>
         </div>
         <div class="addbox">
@@ -1395,30 +1398,176 @@ function cardHtml(c, x, P, only){
   }).join('');
   return `<div class="pg">${lhHtml('Progress Report', `<b>${esc(x.en)}</b> &nbsp;&middot;&nbsp; Class ${c} &nbsp;&middot;&nbsp; Roll ${x.r}`)}<div class="big"><div><b>${x.pct == null ? '–' : x.pct.toFixed(1) + '%'}</b>Overall percentage</div><div><b>${x.rank ? x.rank + ' / ' + P.ranked.length : '–'}</b>Class rank</div><div><b>${x.att.pct == null ? '–' : x.att.pct.toFixed(1) + '%'}</b>Attendance (${x.att.h} days)</div></div>${blocks}<p class="foot">Academic session 2026-27 &middot; Printed ${dshort(istToday())}</p></div>`;
 }
-$('prSheet').addEventListener('click', () => { const h = sheetHtml(tcls, $('prTest').value); if (!h) return toast('toastPr', 'No marks for this class yet.'); doPrint(h, true); });
-$('prSheetAll').addEventListener('click', () => { const h = CLASSES.map(c => sheetHtml(c, $('prTest').value)).join(''); if (!h) return toast('toastPr', 'No marks yet.'); doPrint(h, true); });
-$('prCards').addEventListener('click', () => { const P = classProgress(tcls); if (!P.gs.length) return toast('toastPr', 'No marks for this class yet.'); doPrint([...P.ranked, ...P.list.filter(x => x.pct == null && x.att.h)].map(x => cardHtml(tcls, x, P, $('prTest').value)).join(''), false); });
+$('prSheet').addEventListener('click', () => pdfSheetFile([tcls], $('prTest').value, 'toastPr'));
+$('prSheetAll').addEventListener('click', () => pdfSheetFile(CLASSES, $('prTest').value, 'toastPr'));
+$('prCards').addEventListener('click', () => pdfCardsFile(tcls, $('prTest').value, 'toastPr'));
 
 const MRSUB = {Maths:'गणित', Science:'विज्ञान', English:'इंग्रजी'};
-function marksMessage(c, r){
+function marksMessage(c, r, only){
   const P = classProgress(c), me = P.list.find(x => x.r === r); if (!me) return '';
   const L = [`*JVM CBSE & FOUNDATION, मुरुड*`, `विद्यार्थी: *${nameOf(c, r)}* (इयत्ता ${c})`, ''];
   P.gs.forEach((g, i) => {
-    L.push(`*${g.name}*`);
+    if (only && g.name !== only) return;
+    L.push(`*${g.name}* (${dshort(g.date)})`);
     g.tests.forEach(t => { const v = marksOf(t.id)[r]; L.push(`${MRSUB[t.subj] || t.subj}: ${typeof v === 'number' ? v + '/' + t.total : v === 'A' ? 'गैरहजर' : '–'}`); });
     const p = me.per[i]; if (p.any) L.push(`एकूण: ${p.got}/${p.mx} (${fmt(p.pct)}%)`);
     L.push('');
   });
-  if (me.pct != null) L.push(`एकूण टक्केवारी: *${fmt(me.pct)}%*`, `वर्गातील क्रमांक: ${me.rank} / ${P.ranked.length}`);
+  const gi = only ? P.gs.findIndex(g => g.name === only) : -1;
+  if (gi >= 0){ const p = me.per[gi]; if (p.pct != null){ const gr = P.list.filter(z => z.per[gi].pct != null).sort((a, b) => b.per[gi].pct - a.per[gi].pct); let rk = 0, lp = null, mine = ''; gr.forEach((z, k) => { if (z.per[gi].pct !== lp){ rk = k + 1; lp = z.per[gi].pct; } if (z.r === r) mine = rk; }); L.push(`टक्केवारी: *${fmt(p.pct)}%*`, `वर्गातील क्रमांक: ${mine} / ${gr.length}`); } }
+  else if (me.pct != null) L.push(`एकूण टक्केवारी: *${fmt(me.pct)}%*`, `वर्गातील क्रमांक: ${me.rank} / ${P.ranked.length}`);
   if (me.att.pct != null) L.push(`उपस्थिती: ${fmt(me.att.pct)}% (${me.att.h} दिवस)`);
   L.push('', 'धन्यवाद!');
   return L.join('\n');
 }
 $('vw_stu').addEventListener('click', e => {
-  const m = marksMessage(vcls, vstu);
+  const sel = $('stuTest'), m = marksMessage(vcls, vstu, sel ? sel.value : '');
+  if (e.target.closest('#stuPdf')) pdfCardsFile(vcls, sel ? sel.value : '', 'stuToast', vstu);
   if (e.target.closest('#stuCopy')){ $('msg').value = m; copyText(m, $('msg'), 'stuToast', 'Message copied.'); }
   if (e.target.closest('#stuWa')){ window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank'); }
 });
+
+// ---------- direct PDF generation (no print dialog needed) ----------
+const PDFW = (() => {
+  const mc = document.createElement('canvas').getContext('2d');
+  const wid = (t, size, bold) => { mc.font = (bold ? 'bold ' : '') + size + 'px Helvetica, Arial, sans-serif'; return mc.measureText(t).width; };
+  const clean = t => String(t == null ? '' : t).replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/·/g, '-').replace(/[^\x20-\x7e]/g, '?');
+  const esc = t => clean(t).replace(/([\\()])/g, '\\$1');
+  const latin = str => { const b = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) b[i] = str.charCodeAt(i) & 255; return b; };
+  const f = n => (Math.round(n * 100) / 100).toString();
+  const col = (c, st) => c.map(v => f(v / 255)).join(' ') + (st ? ' RG ' : ' rg ');
+  function logoJpeg(){
+    try {
+      const im = $('logo'), c = document.createElement('canvas'), w = 220, h = Math.round(w * im.naturalHeight / im.naturalWidth);
+      c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      const b64 = c.toDataURL('image/jpeg', 0.9).split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return {bytes: u, w, h};
+    } catch(e){ return null; }
+  }
+  class Doc {
+    constructor(){ this.pages = []; this.logo = logoJpeg(); }
+    add(w, h){ this.pg = {w, h, ops: []}; this.pages.push(this.pg); return this.pg; }
+    text(x, y, t, o = {}){
+      const size = o.size || 10, bold = !!o.bold, s = clean(t); let w = wid(s, size, bold), xx = x;
+      if (o.align === 'c') xx = x + (o.w - w) / 2; else if (o.align === 'r') xx = x + o.w - w;
+      this.pg.ops.push(`BT ${col(o.color || [20, 33, 61])}/${bold ? 'F2' : 'F1'} ${size} Tf ${f(xx)} ${f(this.pg.h - y)} Td (${esc(t)}) Tj ET`);
+    }
+    fit(t, w, size, bold){ let s = clean(t); if (wid(s, size, bold) <= w) return s; while (s.length > 1 && wid(s + '..', size, bold) > w) s = s.slice(0, -1); return s + '..'; }
+    rect(x, y, w, h, fill, stroke){ this.pg.ops.push(`${fill ? col(fill) : ''}${stroke ? col(stroke, 1) + '0.5 w ' : ''}${f(x)} ${f(this.pg.h - y - h)} ${f(w)} ${f(h)} re ${fill && stroke ? 'B' : fill ? 'f' : 'S'}`); }
+    line(x1, y1, x2, y2, c, lw){ this.pg.ops.push(`${col(c || [154, 167, 189], 1)}${lw || 0.6} w ${f(x1)} ${f(this.pg.h - y1)} m ${f(x2)} ${f(this.pg.h - y2)} l S`); }
+    image(x, y, w, h){ if (this.logo) this.pg.ops.push(`q ${f(w)} 0 0 ${f(h)} ${f(x)} ${f(this.pg.h - y - h)} cm /Im1 Do Q`); }
+    letterhead(x, y, W, title, sub){
+      const lg = this.logo, lh = 44, lw = lg ? lh * lg.w / lg.h : 0;
+      if (lg) this.image(x, y, lw, lh);
+      this.text(x + lw + 10, y + 18, 'JVM CBSE & FOUNDATION, MURUD', {size: 16, bold: true, color: [12, 52, 114]});
+      this.text(x + lw + 10, y + 33, 'Rural Education Society  -  Murud, Tq. & Dist. Latur', {size: 9, color: [90, 100, 125]});
+      this.line(x, y + lh + 6, x + W, y + lh + 6, [12, 52, 114], 1.4);
+      this.text(x, y + lh + 26, title, {size: 13, bold: true, color: [12, 52, 114]});
+      let yy = y + lh + 26; (sub || []).forEach(l => { yy += 13; this.text(x, yy, l, {size: 9, color: [60, 70, 90]}); });
+      return yy + 10;
+    }
+    // table: cols [{w, a:'l'|'c'}], head rows [[{t, span}]], rows [[cell]] ; cell = text or {t, bold, color}
+    table(o){
+      const rh = o.rh || 16, size = o.size || 9, X = o.x; let y = o.y;
+      const head = () => {
+        o.head.forEach(hr => { let ci = 0, cx = X; hr.forEach(c => { const span = c.span || 1; let w = 0; for (let i = 0; i < span; i++) w += o.cols[ci + i].w;
+          this.rect(cx, y, w, rh, [232, 238, 248], [154, 167, 189]);
+          this.text(cx + 3, y + rh - 5, this.fit(c.t, w - 6, size, true), {size, bold: true, color: [12, 52, 114], align: c.a === 'l' ? 'l' : 'c', w: w - 6});
+          cx += w; ci += span; }); y += rh; });
+      };
+      head(); let n = 0;
+      o.rows.forEach(r => {
+        if (y + rh > o.bottom){ o.onPage(); y = o.top; head(); n = 0; }
+        let cx = X; if (n % 2) this.rect(X, y, o.cols.reduce((a, c) => a + c.w, 0), rh, [247, 249, 253]);
+        r.forEach((c, i) => { const cell = typeof c === 'object' && c ? c : {t: c}, w = o.cols[i].w, a = o.cols[i].a;
+          this.rect(cx, y, w, rh, null, [200, 208, 224]);
+          this.text(cx + 3, y + rh - 5, this.fit(cell.t, w - 6, size, cell.bold), {size, bold: cell.bold, color: cell.color, align: a === 'l' ? 'l' : 'c', w: w - 6}); cx += w; });
+        y += rh; n++;
+      });
+      return y;
+    }
+    blob(){
+      const chunks = [], offs = []; let pos = 0; const put = b => { chunks.push(b); pos += b.length; };
+      const N = this.pages.length, base = 6; // 1 catalog,2 pages,3 F1,4 F2,5 image
+      const objStart = n => { offs[n] = pos; put(latin(n + ' 0 obj\n')); };
+      put(latin('%PDF-1.4\n'));
+      objStart(1); put(latin('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n'));
+      objStart(2); put(latin('<< /Type /Pages /Count ' + N + ' /Kids [' + this.pages.map((p, i) => (base + i * 2 + 1) + ' 0 R').join(' ') + '] >>\nendobj\n'));
+      objStart(3); put(latin('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n'));
+      objStart(4); put(latin('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n'));
+      objStart(5);
+      if (this.logo){ put(latin(`<< /Type /XObject /Subtype /Image /Width ${this.logo.w} /Height ${this.logo.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${this.logo.bytes.length} >>\nstream\n`)); put(this.logo.bytes); put(latin('\nendstream\nendobj\n')); }
+      else put(latin('<< /Type /XObject /Subtype /Form /BBox [0 0 1 1] /Length 0 >>\nstream\n\nendstream\nendobj\n'));
+      this.pages.forEach((p, i) => {
+        const c = latin(p.ops.join('\n')), cn = base + i * 2, pn = cn + 1;
+        objStart(cn); put(latin(`<< /Length ${c.length} >>\nstream\n`)); put(c); put(latin('\nendstream\nendobj\n'));
+        objStart(pn); put(latin(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.w} ${p.h}] /Contents ${cn} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /Im1 5 0 R >> >> >>\nendobj\n`));
+      });
+      const total = base + N * 2, xr = pos; let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+      for (let n = 1; n < total; n++) x += String(offs[n]).padStart(10, '0') + ' 00000 n \n';
+      put(latin(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF'));
+      return new Blob(chunks, {type: 'application/pdf'});
+    }
+  }
+  return {Doc};
+})();
+async function saveBlob(name, blob, tid){
+  try {
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+    toast(tid, 'PDF ready: ' + name + '. Check your Downloads.');
+  } catch(e){ toast(tid, 'Could not save the PDF here. Try again in Chrome.'); }
+}
+const safeName = t => String(t).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+function sheetPdf(doc, c, only){
+  const P = classProgress(c), idx = P.gs.map((g, i) => i).filter(i => !only || P.gs[i].name === only);
+  if (!idx.length) return false;
+  const W = 842, H = 595, M = 28, UW = W - 2 * M, many = idx.length > 1;
+  const cols = [{w: 34, a: 'c'}, {w: 30, a: 'c'}, {w: 0, a: 'l'}], h1 = [{t: ''}, {t: ''}, {t: ''}], h2 = [{t: 'Rank'}, {t: 'Roll'}, {t: 'Student', a: 'l'}];
+  idx.forEach(i => { const g = P.gs[i]; g.tests.forEach(t => { cols.push({w: 58, a: 'c'}); h2.push({t: t.subj + ' /' + t.total}); }); cols.push({w: 56, a: 'c'}, {w: 38, a: 'c'}); h2.push({t: 'Total /' + g.tests.reduce((a, t) => a + t.total, 0)}, {t: '%'}); h1.push({t: g.name + '  -  ' + dshort(g.date), span: g.tests.length + 2}); });
+  if (many){ cols.push({w: 50, a: 'c'}, {w: 38, a: 'c'}); h1.push({t: 'Overall', span: 2}); h2.push({t: 'Total'}, {t: '%'}); }
+  cols[2].w = UW - cols.reduce((a, c) => a + c.w, 0);
+  const rows = [...P.ranked, ...P.list.filter(x => x.pct == null)].map(x => { const r = [x.rank || '', x.r, x.en]; idx.forEach(i => { const g = P.gs[i], p = x.per[i]; g.tests.forEach(t => { const v = marksOf(t.id)[x.r]; r.push(typeof v === 'number' ? v : v === 'A' ? 'AB' : '-'); }); r.push({t: p.any ? p.got : '-', bold: true}, p.pct == null ? '-' : p.pct.toFixed(1)); }); if (many) r.push({t: x.mx ? x.got : '-', bold: true}, x.pct == null ? '-' : x.pct.toFixed(1)); return r; });
+  const pg = doc.add(W, H);
+  const av = idx.map(i => P.gs[i].name + ': class average ' + fmt(P.gstat[i].avg) + '%').join('   |   ');
+  const cnt = BANDS.map(([a, b, l]) => { const v = P.ranked.filter(x => { const p = idx.length === 1 ? x.per[idx[0]].pct : x.pct; return p != null && p >= a && p < b; }).length; return (/above/.test(l) ? l.replace(/\s*and above/, '') + '% and above' : l + '%') + ': ' + v; }).join('   |   ');
+  const y0 = doc.letterhead(M, M, UW, 'Result Sheet  -  Class ' + c + '  -  ' + (only || 'All tests'), [av, 'Students by percentage:  ' + cnt]);
+  const foot = () => doc.text(M, H - 14, 'AB = absent.  Percentage is out of the subjects the student appeared in.   Printed ' + dshort(istToday()) + '   -   Page ' + doc.pages.length, {size: 8, color: [110, 120, 140]});
+  doc.table({x: M, y: y0, cols, head: [h1, h2], rows, rh: 15.5, size: 8.5, bottom: H - 26, top: M + 4, onPage: () => { foot(); doc.add(W, H); }});
+  foot(); return true;
+}
+function cardPdf(doc, c, x, P, only){
+  const W = 595, H = 842, M = 36, UW = W - 2 * M, idx = P.gs.map((g, i) => i).filter(i => !only || P.gs[i].name === only);
+  doc.add(W, H);
+  let y = doc.letterhead(M, M, UW, 'Progress Report', [x.en + '   -   Class ' + c + '   -   Roll ' + x.r]);
+  const bx = [[x.pct == null ? '-' : x.pct.toFixed(1) + '%', 'Overall percentage'], [x.rank ? x.rank + ' / ' + P.ranked.length : '-', 'Class rank'], [x.att.pct == null ? '-' : x.att.pct.toFixed(1) + '%', 'Attendance (' + x.att.h + ' days)']], bw = (UW - 20) / 3;
+  bx.forEach((b, i) => { doc.rect(M + i * (bw + 10), y, bw, 46, null, [154, 167, 189]); doc.text(M + i * (bw + 10), y + 22, b[0], {size: 16, bold: true, color: [12, 52, 114], align: 'c', w: bw}); doc.text(M + i * (bw + 10), y + 37, b[1], {size: 8.5, color: [90, 100, 125], align: 'c', w: bw}); });
+  y += 64;
+  idx.forEach(i => {
+    const g = P.gs[i], p = x.per[i], gr = P.list.filter(z => z.per[i].pct != null).sort((a, b) => b.per[i].pct - a.per[i].pct); let rk = 0, lp = null, mine = '-';
+    gr.forEach((z, k) => { if (z.per[i].pct !== lp){ rk = k + 1; lp = z.per[i].pct; } if (z.r === x.r) mine = rk + ' of ' + gr.length; });
+    doc.text(M, y + 10, g.name + '  -  ' + dshort(g.date), {size: 11, bold: true, color: [12, 52, 114]}); y += 16;
+    const rows = P.gstat[i].subs.map(f => { const v = marksOf(f.t.id)[x.r]; return [f.t.subj, typeof v === 'number' ? v : v === 'A' ? 'Absent' : '-', f.t.total, typeof v === 'number' ? (v / f.t.total * 100).toFixed(1) : '-', fmt(f.st.avgPct)]; });
+    rows.push([{t: 'Total', bold: true}, {t: p.any ? p.got : '-', bold: true}, {t: p.any ? p.mx : '-', bold: true}, {t: p.pct == null ? '-' : p.pct.toFixed(1), bold: true}, {t: fmt(P.gstat[i].avg), bold: true}]);
+    y = doc.table({x: M, y, cols: [{w: UW - 4 * 80, a: 'l'}, {w: 80}, {w: 80}, {w: 80}, {w: 80}], head: [[{t: 'Subject', a: 'l'}, {t: 'Marks'}, {t: 'Out of'}, {t: 'Percent'}, {t: 'Class avg %'}]], rows, rh: 18, size: 9.5, bottom: H - 40, top: M, onPage(){} });
+    doc.text(M, y + 14, 'Rank in ' + g.name + ': ' + mine, {size: 9.5, bold: true}); y += 34;
+  });
+  doc.text(M, H - 22, 'Academic session 2026-27   -   Printed ' + dshort(istToday()), {size: 8, color: [110, 120, 140]});
+}
+function pdfSheetFile(classes, only, tid){
+  const doc = new PDFW.Doc(); let any = false;
+  classes.forEach(c => { if (sheetPdf(doc, c, only)) any = true; });
+  if (!any) return toast(tid, 'No marks yet for this selection.');
+  const nm = classes.length === 1 ? 'Class_' + classes[0] : 'All_Classes';
+  saveBlob(`Result_${nm}_${only ? safeName(only) : 'All_Tests'}.pdf`, doc.blob(), tid);
+}
+function pdfCardsFile(c, only, tid, rollOnly){
+  const P = classProgress(c); if (!P.gs.length) return toast(tid, 'No marks for this class yet.');
+  const doc = new PDFW.Doc();
+  [...P.ranked, ...P.list.filter(x => x.pct == null && x.att.h)].filter(x => !rollOnly || x.r === rollOnly).forEach(x => cardPdf(doc, c, x, P, only));
+  if (!doc.pages.length) return toast(tid, 'Nothing to print.');
+  saveBlob(rollOnly ? `Report_${safeName((rows(c).find(z => z[0] === rollOnly) || [0, 'Student'])[1])}_Class_${c}.pdf` : `Report_Cards_Class_${c}.pdf`, doc.blob(), tid);
+}
 let vtest = '';
 function renderTestsView(){
   const tl = testList(vcls);
@@ -1443,50 +1592,78 @@ function renderTestsView(){
   const cnt = BANDS.map(([a, b]) => ranked.filter(x => x.pct >= a && x.pct < b).length), mxc = Math.max(1, ...cnt);
   const dates = [...new Set(grp.map(t => dshort(t.date)))].join(', ');
   $('vw_tests').innerHTML = `<div class="chips" id="vwTest">${names.map(n => `<button class="chip" type="button" data-t="${esc(n)}" aria-pressed="${n === vtest}">${esc(n)}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="vwPdf" type="button">Download ${esc(vtest)} result sheet (PDF)</button></div><p class="toast" id="toastV" role="status"></p>
     <p class="sumline">${esc(vtest)} &middot; ${dates} &middot; Appeared ${ranked.length} &middot; Class average <b>${fmt(avg)}${avg == null ? '' : '%'}</b> &middot; Highest ${ranked.length ? fmt(ranked[0].pct) + '%' : '–'} &middot; Lowest ${ranked.length ? fmt(ranked[ranked.length - 1].pct) + '%' : '–'}</p>
     <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div>
     <input class="srch" type="search" placeholder="Search student name" aria-label="Search student"><div class="tw"><table class="dt tt"><thead><tr><th class="l">Rank</th><th class="l">Student</th>${grp.map(t => `<th>${esc(t.subj)}<br><span class="hint">/ ${t.total}</span></th>`).join('')}<th>Total</th><th>%</th></tr></thead><tbody>${sorted.map(x => `<tr><td class="l">${x.rank || ''}</td><td class="l">${esc(x.en)}</td>${x.cells.map(c => `<td>${c}</td>`).join('')}<td>${x.any ? x.got : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">A = absent. Percentage is out of the subjects the student appeared in.</p>`;
 }
-$('vw_tests').addEventListener('click', e => { const b = e.target.closest('#vwTest .chip'); if (b){ vtest = b.dataset.t; renderTestsView(); } });
+$('vw_tests').addEventListener('click', e => { const b = e.target.closest('#vwTest .chip'); if (b){ vtest = b.dataset.t; renderTestsView(); } if (e.target.closest('#vwPdf')) pdfSheetFile([vcls], vtest, 'toastV'); });
 let vday = '';
+const shiftYM = (ym, k) => { const [y, m] = ym.split('-').map(Number), d = new Date(y, m - 1 + k, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
+function recDays(c){            // every day the class register was taken (no holidays), oldest first
+  return Object.keys(rec).filter(k => k.endsWith('|' + c) && !k.startsWith('H')).map(k => k.split('|')[0]).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && !rec[rk(d,'H')]).sort();
+}
+function streakNow(c, row){     // consecutive recorded days absent, counted back from the latest recorded day
+  const ds = recDays(c).filter(d => d <= istToday() && isActive(row, d)).reverse(); let n = 0;
+  for (const d of ds){ if ((rec[rk(d,c)] || []).includes(row[0])) n++; else break; }
+  return n;
+}
 function renderAttView(){
   const today = istToday(), ym = vmonth || today.slice(0,7), day = vday || today, hol = !!rec[rk(day,'H')];
-  // all classes, selected day
-  let tS = 0, tA = 0, tDone = 0;
-  const allRows = CLASSES.map(c => {
-    const act = activeRows(c, day), sv = rec[rk(day,c)];
-    if (hol) return `<tr><td>Class ${c}</td><td>${act.length}</td><td colspan="3" class="mut">Holiday</td></tr>`;
-    if (!sv) return `<tr><td>Class ${c}</td><td>${act.length}</td><td colspan="3" class="mut">Not taken</td></tr>`;
-    const ab = act.filter(x => sv.includes(x[0])).length; tS += act.length; tA += ab; tDone++;
-    return `<tr><td>Class ${c}</td><td>${act.length}</td><td>${act.length - ab}</td><td>${ab}</td><td><b>${act.length ? fmt((act.length - ab) / act.length * 100) : '–'}</b></td></tr>`;
-  }).join('');
-  const totRow = tDone ? `<tr class="totr"><td>All classes</td><td>${tS}</td><td>${tS - tA}</td><td>${tA}</td><td>${fmt((tS - tA) / tS * 100)}</td></tr>` : '';
-  // selected class, that day
-  const act = activeRows(vcls, day), sv = rec[rk(day,vcls)];
+  const act = activeRows(vcls, day), sv = rec[rk(day,vcls)], tot = act.length;
+  const nmBtn = x => `<button class="link" type="button" data-r="${x[0]}">${esc(x[1])}</button>`;
+  // ---- 1. one day
   let dayH;
   if (hol) dayH = `<p class="hint">${dshort(day)} was a holiday.</p>`;
-  else if (!sv) dayH = `<p class="hint">Attendance for Class ${vcls} on ${dshort(day)} has not been taken yet.</p>`;
+  else if (!sv) dayH = `<div class="stats"><div class="stat"><b>${tot}</b><span>Total students</span></div></div><p class="hint">Attendance for ${dshort(day)} has not been taken yet.</p>`;
   else {
-    const ab = act.filter(x => sv.includes(x[0])), tot = act.length, pr = tot - ab.length;
-    dayH = `<div class="stats"><div class="stat"><b>${tot ? fmt(pr / tot * 100) + '%' : '–'}</b><span>Attendance</span></div><div class="stat"><b>${pr} <small>of ${tot}</small></b><span>Present</span></div><div class="stat"><b>${ab.length}</b><span>Absent</span></div><div class="stat"><b>${tot}</b><span>Students</span></div></div>` +
-      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students</p><ul class="names">${ab.map(x => `<li><span>${esc(x[1])}${runOf(vcls, x[0]) >= 3 && day === today ? ` <span class="streak">${runOf(vcls, x[0])} days in a row</span>` : ''}</span></li>`).join('')}</ul>` : `<p class="hint">Nobody was absent.</p>`);
+    const ab = act.filter(x => sv.includes(x[0])), pr = tot - ab.length;
+    dayH = `<div class="stats"><div class="stat"><b>${tot}</b><span>Total students</span></div><div class="stat"><b>${pr}</b><span>Present</span></div><div class="stat"><b>${ab.length}</b><span>Absent</span></div><div class="stat"><b>${tot ? fmt(pr / tot * 100) + '%' : '–'}</b><span>Attendance</span></div></div>` +
+      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students (${ab.length} of ${tot})</p><ul class="names">${ab.map(x => `<li><span>${nmBtn(x)}</span></li>`).join('')}</ul>` : `<p class="hint">Nobody was absent.</p>`);
   }
-  // month
-  const R = report(vcls, ym), n = R.list.length;
+  // ---- 2. absent 3+ days in a row
+  const last = recDays(vcls).filter(d => d <= today).pop();
+  const st = rows(vcls).filter(x => isActive(x, today)).map(x => ({x, k: streakNow(vcls, x)})).filter(o => o.k >= 3).sort((p, q) => q.k - p.k);
+  const stH = `<p class="label" style="margin:12px 0 0">Absent 3 or more days in a row${last ? ' (till ' + dshort(last) + ')' : ''}</p>` + (st.length ? `<ul class="names">${st.map(o => `<li><span>${nmBtn(o.x)} <span class="streak">${o.k} days</span></span></li>`).join('')}</ul>` : '<p class="hint">No student is absent for 3 or more days in a row.</p>');
+  // ---- 3. whole month register
+  const R = report(vcls, ym), cols = R.days.map((d, i) => i).filter(i => R.days[i].held);
   const low = R.list.filter(x => x.pct != null && x.pct < 75).length;
-  const dayRows = R.days.filter(d => d.held || d.hol).map(d => { const tot = activeRows(vcls, d.ds).length, ab = d.abs.length; return `<tr><td>${dshort(d.ds)} ${DOW[d.dow]}</td><td>${d.hol ? 'Holiday' : tot - ab}</td><td>${d.hol ? '' : ab}</td><td>${d.hol ? '' : (tot ? fmt((tot - ab) / tot * 100) : '–')}</td></tr>`; }).join('');
-  const rowsH = [...R.list].sort((p, q) => (p.pct == null) - (q.pct == null) || p.pct - q.pct || p.r - q.r).map(x => `<tr><td class="l">${esc(x.en)}</td><td>${x.h ? x.p : '–'}</td><td>${x.h ? x.a : '–'}</td><td${x.pct != null && x.pct < 75 ? ' class="lowp"' : ''}>${fmt(x.pct)}</td></tr>`).join('');
-  const streaks = rows(vcls).filter(x => isActive(x, today) && runOf(vcls, x[0]) >= 3 && (rec[rk(today,vcls)] || []).includes(x[0]));
-  $('vw_att').innerHTML = `<p class="label" style="margin:0">1. All classes on a day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>
-    <div class="tw"><table class="dt"><thead><tr><th>Class</th><th>Students</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>${allRows}${totRow}</tbody></table></div>
-    <p class="label" style="margin:10px 0 0">2. Class ${vcls} on ${dshort(day)}</p>${dayH}
-    ${streaks.length ? `<p class="label" style="margin:10px 0 0">Absent 3 or more days in a row (today)</p><ul class="names">${streaks.map(x => `<li><span>${esc(x[1])} <span class="streak">${runOf(vcls, x[0])} days</span></span></li>`).join('')}</ul>` : ''}
-    <p class="label" style="margin:12px 0 0">3. Class ${vcls} for the month</p><div class="dates"><input id="vwMonth" type="month" value="${ym}" aria-label="Month"></div>
-    <div class="stats"><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Class attendance</span></div><div class="stat"><b>${R.held}</b><span>Days held</span></div><div class="stat"><b>${n}</b><span>Students</span></div><div class="stat"><b>${low}</b><span>Below 75% attendance</span></div></div>
-    <p class="label" style="margin:6px 0 0">Each student (lowest attendance first)</p><input class="srch" type="search" placeholder="Search student name" aria-label="Search student"><div class="tw"><table class="dt tt"><thead><tr><th class="l">Student</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>${rowsH}</tbody></table></div><p class="hint">Attendance below 75% is shown in red.</p>
-    ${dayRows ? `<p class="label" style="margin:6px 0 0">Day by day</p><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>${dayRows}</tbody></table></div>` : ''}`;
+  let reg = '';
+  if (!cols.length) reg = `<p class="hint">No attendance was recorded for ${MONTHS[R.m - 1]} ${R.y}.</p>`;
+  else {
+    reg = `<div class="tw"><table class="rt rt2"><thead><tr><th class="nm">Student</th><th>Abs.</th><th>%</th>${cols.map(i => `<th class="${R.days[i].dow === 0 ? 'sun' : ''}">${R.days[i].d}<br><span style="font-weight:400;font-size:.7rem">${DOW[R.days[i].dow][0]}</span></th>`).join('')}</tr></thead><tbody>` +
+      R.list.map(s => `<tr><td class="nm"><button class="link" type="button" data-r="${s.r}">${esc(s.en)}</button></td><td class="tot">${s.h ? s.a : '–'}</td><td class="tot${s.pct != null && s.pct < 75 ? ' lowp' : ''}">${fmt(s.pct)}</td>${cols.map(i => { const c = s.cells[i]; return `<td class="${c === 'A' ? 'a' : c === 'P' ? 'p' : ''}">${c === 'P' ? '·' : c}</td>`; }).join('')}</tr>`).join('') +
+      `</tbody><tfoot><tr><td class="nm">Absent each day</td><td></td><td></td>${cols.map(i => `<td>${R.dayAbs[i]}</td>`).join('')}</tr></tfoot></table></div><p class="hint">A = absent, dot = present. Tap a student's name for the full attendance record.</p>`;
+  }
+  $('vw_att').innerHTML = `<p class="label" style="margin:0">Day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}${stH}
+    <p class="label" style="margin:14px 0 0">Whole month</p>
+    <div class="shift"><button class="btn" id="vwPrev" type="button" aria-label="Previous month">&lsaquo;</button><input id="vwMonth" type="month" value="${ym}" aria-label="Month"><button class="btn" id="vwNext" type="button" aria-label="Next month"${ym >= today.slice(0,7) ? ' disabled' : ''}>&rsaquo;</button></div>
+    <div class="stats"><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Class attendance</span></div><div class="stat"><b>${R.held}</b><span>Days held</span></div><div class="stat"><b>${R.list.length}</b><span>Students</span></div><div class="stat"><b>${low}</b><span>Below 75%</span></div></div>${reg}`;
 }
+// ---- one student's whole attendance record
+function renderAttProfile(row){
+  const c = vcls, ds = recDays(c).filter(d => isActive(row, d)), A = d => (rec[rk(d,c)] || []).includes(row[0]);
+  const held = ds.length, ab = ds.filter(A).length, pr = held - ab;
+  let best = 0, run = 0; ds.forEach(d => { if (A(d)){ run++; best = Math.max(best, run); } else run = 0; });
+  const now = streakNow(c, row), months = [...new Set(ds.map(d => d.slice(0,7)))].sort().reverse();
+  let h = `<div class="top"><div class="ttl"><b>${esc(row[1])}</b><span>Class ${c} &middot; attendance record</span></div></div>
+   <div class="stats"><div class="stat"><b>${held ? fmt(pr / held * 100) + '%' : '–'}</b><span>Attendance</span></div><div class="stat"><b>${held}</b><span>Days held</span></div><div class="stat"><b>${pr}</b><span>Days present</span></div><div class="stat"><b>${ab}</b><span>Days absent</span></div></div>
+   <p class="hint">Current streak absent: <b>${now} day${now === 1 ? '' : 's'}</b> &middot; Longest streak absent: <b>${best} day${best === 1 ? '' : 's'}</b></p>`;
+  if (!held) h += '<p class="hint">No attendance recorded yet.</p>';
+  else {
+    h += `<p class="label" style="margin:8px 0 0">Month by month</p><div class="tw"><table class="dt"><thead><tr><th>Month</th><th>Held</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>${months.map(m => { const dm = ds.filter(d => d.startsWith(m)), a = dm.filter(A).length; const [y, mm] = m.split('-').map(Number); return `<tr><td>${MONTHS[mm - 1]} ${y}</td><td>${dm.length}</td><td>${dm.length - a}</td><td>${a}</td><td><b>${fmt((dm.length - a) / dm.length * 100)}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+    h += `<p class="label" style="margin:10px 0 4px">Every day (red = absent)</p>` + months.map(m => { const [y, mm] = m.split('-').map(Number); return `<p class="hint" style="margin:8px 0 4px"><b>${MONTHS[mm - 1]} ${y}</b></p><div class="dayrow">${ds.filter(d => d.startsWith(m)).map(d => `<span class="dchip${A(d) ? ' ab' : ''}" title="${dshort(d)}">${+d.slice(8)}<small>${DOW[new Date(d + 'T00:00:00').getDay()].slice(0, 2)}</small></span>`).join('')}</div>`; }).join('');
+    const abd = ds.filter(A).reverse();
+    h += `<p class="label" style="margin:12px 0 4px">Absent dates (${abd.length})</p>` + (abd.length ? `<p class="agrp">${abd.map(d => dshort(d) + ' ' + DOW[new Date(d + 'T00:00:00').getDay()]).join(' &nbsp;&middot;&nbsp; ')}</p>` : '<p class="hint">Never absent.</p>');
+  }
+  $('vw_stu').innerHTML = h;
+}
+$('vw_att').addEventListener('click', e => {
+  const l = e.target.closest('.link[data-r]'); if (l){ vstu = +l.dataset.r; renderView(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('#vwPrev')){ vmonth = shiftYM(vmonth || istToday().slice(0,7), -1); renderAttView(); }
+  if (e.target.closest('#vwNext') && !e.target.closest('#vwNext').disabled){ vmonth = shiftYM(vmonth || istToday().slice(0,7), 1); renderAttView(); }
+});
 $('vw_prog').addEventListener('change', e => { if (e.target.id === 'vwDay' && e.target.value){ vday = e.target.value; renderView(); } });
 $('vw_att').addEventListener('change', e => {
   if (e.target.id === 'vwMonth' && e.target.value){ vmonth = e.target.value; renderAttView(); }
@@ -1494,6 +1671,7 @@ $('vw_att').addEventListener('change', e => {
 });
 function renderProfile(){
   const row = rows(vcls).find(x => x[0] === vstu); if (!row){ vstu = null; renderView(); return; }
+  if (vmode === 'att') return renderAttProfile(row);
   const P = classProgress(vcls), me = P.list.find(x => x.r === vstu), at = me.att;
   const written = me.per.filter(p => p.any).length;
   let h = `<div class="top"><div class="ttl"><b>${esc(row[1])}</b><span>Class ${vcls}</span></div></div>
@@ -1505,7 +1683,7 @@ function renderProfile(){
     gr.forEach((x, k) => { if (x.per[i].pct !== lp){ rk = k + 1; lp = x.per[i].pct; } if (x.r === vstu) mine = rk; });
     h += `<p class="label" style="margin:8px 0 0">${esc(g.name)} &middot; ${dshort(g.date)}</p><div class="tw"><table class="dt"><thead><tr><th>Subject</th><th>Marks</th><th>%</th><th>Class avg %</th></tr></thead><tbody>${gs.subs.map(f => { const v = marksOf(f.t.id)[vstu]; return `<tr><td>${esc(f.t.subj)}</td><td>${typeof v === 'number' ? v + ' / ' + f.t.total : v === 'A' ? 'Absent' : '–'}</td><td>${typeof v === 'number' ? fmt(v / f.t.total * 100) : '–'}</td><td>${fmt(f.st.avgPct)}</td></tr>`; }).join('')}<tr class="totr"><td>Total</td><td>${sc.any ? sc.got + ' / ' + sc.mx : '–'}</td><td>${fmt(sc.pct)}</td><td>${fmt(gs.avg)}</td></tr></tbody></table></div><p class="hint">${mine ? 'Rank in this test: ' + mine + ' of ' + gr.length : 'Did not appear'}</p>`;
   });
-  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi)</p><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button></div><p class="toast" id="stuToast" role="status"></p>`;
+  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi) and report card</p><select id="stuTest" class="srch selx" aria-label="Test"><option value="">All tests</option>${[...P.gs].reverse().map(g => `<option>${esc(g.name)}</option>`).join('')}</select><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button><button class="btn" id="stuPdf" type="button">Report card (PDF)</button></div><p class="toast" id="stuToast" role="status"></p>`;
   $('vw_stu').innerHTML = h;
 }
 
@@ -1664,7 +1842,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 54;
+const APP_V = 56;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
@@ -1687,6 +1865,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('online', () => checkUpdate(true));
 setInterval(() => { if (document.visibilityState === 'visible') checkUpdate(false); }, 300000);
 checkUpdate(true);
+
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e){}
 </script>
 
 </body>
