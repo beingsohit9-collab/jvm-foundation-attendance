@@ -224,6 +224,24 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 body.home{background:#ffffff}
 html:has(body.home){background:#ffffff}
 #home{--surface:#ffffff;--fg:#14213d;--muted:#5b6784;--line:#d9dfec;--blue:#0c3472;--blue-ink:#ffffff;--red:#8c1426;--ok:#1f7a4d;--warn:#9a5b00;--soft:#e6eef8;--redsoft:#f7e1e4;color-scheme:light}
+
+.homemenu{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;margin:14px auto 0}.homemenu .btn{width:100%;padding:15px 18px;font-size:1.05rem;border-radius:14px}
+.homebtns{display:flex;gap:8px;justify-content:center;flex-wrap:nowrap}.homebtns .adminbtn{padding:10px 14px;font-size:.88rem;white-space:nowrap}
+.mrow{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.4em auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow .r{font-weight:700;color:var(--blue);text-align:right;font-variant-numeric:tabular-nums}
+.mrow .nm{min-width:0;font-size:.95rem}
+.mrow input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;text-align:center;padding:8px 4px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg)}
+.mrow input.bad{border-color:var(--red);background:var(--redsoft)}
+.mrow.isabs input{opacity:.35}
+.mrow .ab[aria-pressed="true"]{background:var(--soft);border-color:var(--blue);color:var(--blue)}
+.chartbox{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 6px}
+.chartbox svg{display:block;width:100%;height:auto}
+.link{font:inherit;background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.brow{display:grid;grid-template-columns:4.6em 1fr 2.2em;gap:8px;align-items:center;font-size:.85rem}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+.sumline{font-size:.88rem;color:var(--muted);margin:0 0 8px}
+details.edit>summary .hint{display:block;font-weight:400}
 </style>
 
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -237,15 +255,22 @@ html:has(body.home){background:#ffffff}
   <h1>JVM CBSE &amp; FOUNDATION</h1>
   <p class="sub">Attendance Record</p>
   <p class="syncline" id="syncLine"></p>
-  <p class="label">Choose your class</p>
-  <div class="tabs big" id="tabs"></div>
-  <button class="btn adminbtn" id="adminBtn" type="button">Admin dashboard</button>
+  <div class="homemenu">
+    <button class="btn primary" id="takeBtn" type="button">Take attendance</button>
+    <button class="btn" id="vatBtn" type="button">View attendance</button>
+    <button class="btn" id="viewBtn" type="button">View progress</button>
+    <button class="btn" id="adminBtn" type="button">Admin dashboard</button>
+  </div>
   <footer class="credit">
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 41 &middot; Updated 27 Nov 2026</p>
+    <p class="ver" id="ver">App version 44 &middot; Updated 28 Nov 2026</p>
   </footer>
+</section>
+<section id="pickScr" class="screen" hidden>
+  <div class="top"><button class="btn" id="pkBack" type="button">&lsaquo; Home</button><div class="ttl"><b>Take attendance</b><span>Choose your class</span></div></div>
+  <div class="tabs big" id="tabs"></div>
 </section>
 <section id="classScr" class="screen" hidden>
   <div class="top"><button class="btn" id="clsBack" type="button">&lsaquo; Home</button><div class="ttl"><b id="clsTitle">Class</b><span>Attendance</span></div></div>
@@ -303,6 +328,19 @@ html:has(body.home){background:#ffffff}
 
 
 </section>
+<section id="viewScr" class="screen" hidden>
+  <div class="top"><button class="btn" id="vwBack" type="button">&lsaquo; Home</button><div class="ttl"><b id="vwTitle">View progress</b><span id="vwSub">view only</span></div></div>
+  <div class="chips" id="vwTabs" role="group" aria-label="Class"></div>
+  <div class="admtabs" id="vwSeg" role="tablist">
+    <button class="vbtn" role="tab" type="button" data-p="prog" aria-selected="true">Progress</button>
+    <button class="vbtn" role="tab" type="button" data-p="tests" aria-selected="false">Tests</button>
+    <button class="vbtn" role="tab" type="button" data-p="att" aria-selected="false">Attendance</button>
+  </div>
+  <div class="pane" id="vw_prog"></div>
+  <div class="pane" id="vw_tests" hidden></div>
+  <div class="pane" id="vw_att" hidden></div>
+  <div class="pane" id="vw_stu" hidden></div>
+</section>
 <section id="adminScr" class="screen" hidden>
   <div class="top"><button class="btn" id="adBack" type="button">&lsaquo; Home</button><div class="ttl"><b>Admin dashboard</b><span>JVM CBSE &amp; FOUNDATION</span></div></div>
   <form class="addbox" id="adLogin" autocomplete="off">
@@ -316,6 +354,7 @@ html:has(body.home){background:#ffffff}
       <button class="vbtn" role="tab" type="button" data-p="ov" aria-selected="true">Overview</button>
       <button class="vbtn" role="tab" type="button" data-p="rep" aria-selected="false">Monthly report</button>
       <button class="vbtn" role="tab" type="button" data-p="stu" aria-selected="false">Students</button>
+      <button class="vbtn" role="tab" type="button" data-p="tst" aria-selected="false">Tests &amp; marks</button>
       <button class="vbtn" role="tab" type="button" data-p="rec" aria-selected="false">Delete &amp; holiday</button>
       <button class="vbtn" role="tab" type="button" data-p="set" aria-selected="false">Sync &amp; backup</button>
     </div>
@@ -376,6 +415,33 @@ html:has(body.home){background:#ffffff}
   <div id="rlist" style="display:flex;flex-direction:column;gap:10px"></div>
   <p class="toast" id="toast2" role="status"></p>
 </div>
+    <div class="pane" id="tstPane" hidden>
+      <div class="chips" id="tTabs" role="group" aria-label="Class"></div>
+      <div class="pane" id="tstList">
+        <div class="addbox">
+          <div class="lbl">New test for Class <span id="tCls"></span></div>
+          <input type="text" id="tName" placeholder="Test name (e.g. Unit Test 1)" autocomplete="off">
+          <input type="text" id="tSubj" list="subjList" placeholder="Subject (e.g. Maths)" autocomplete="off"><datalist id="subjList"></datalist>
+          <div class="two"><label>Date conducted<input type="date" id="tDate"></label><label>Total marks<input type="number" id="tTotal" inputmode="numeric" min="1" max="1000" step="1" placeholder="e.g. 20"></label></div>
+          <button class="btn primary" id="tAdd" type="button">Create test and enter marks</button>
+          <p class="toast" id="toastT" role="status"></p>
+        </div>
+        <div class="lbl">Tests of this class</div>
+        <div class="panel" id="tItems"></div>
+      </div>
+      <div class="pane" id="mkBox" hidden>
+        <div class="top"><button class="btn" id="mkBack" type="button">&lsaquo; Tests</button><div class="ttl"><b id="mkTitle"></b><span id="mkSub"></span></div></div>
+        <p class="hint" style="margin:0">Type each student's marks (whole numbers). Tap <b>Absent</b> for a student who did not write the test. Everything saves by itself.</p>
+        <div class="panel" id="mkList"></div>
+        <details class="edit" id="mkEdit"><summary>Edit test details</summary><div class="edit-body">
+          <input type="text" id="eName" placeholder="Test name" autocomplete="off">
+          <input type="text" id="eSubj" list="subjList" placeholder="Subject" autocomplete="off">
+          <div class="two"><label>Date<input type="date" id="eDate"></label><label>Total marks<input type="number" id="eTotal" inputmode="numeric" min="1" max="1000" step="1"></label></div>
+          <button class="btn primary" id="eSave" type="button">Save changes</button>
+        </div></details>
+        <p class="toast" id="toastM" role="status"></p>
+      </div>
+    </div>
     <div class="pane" id="recPane" hidden>
   <p class="hint" style="margin:0">Pick the date, then tap Delete next to the class whose attendance was saved by mistake (tap twice to confirm). You can also mark the whole day as a holiday. A deleted day no longer counts as a day held in the monthly report.</p>
   <div class="dates"><input id="adDate" type="date" aria-label="Date"></div>
@@ -437,8 +503,11 @@ try { extra = JSON.parse(LS.get('jvm-att-extra','{}')) || {}; } catch(e){}
 try { gone = JSON.parse(LS.get('jvm-att-gone','{}')) || {}; } catch(e){}
 let pass = {};
 try { pass = JSON.parse(LS.get('jvm-att-pass','{}')) || {}; } catch(e){}
-const T = {N: over, E: overE, S: extra, R: gone, P: pass};   // N Marathi name fix, E English name fix, S added student, R removed student
-const PERSIST = {N:'jvm-att-names', E:'jvm-att-namesE', S:'jvm-att-extra', R:'jvm-att-gone', P:'jvm-att-pass'};
+let tests = {}, marks = {};
+try { tests = JSON.parse(LS.get('jvm-att-tests','{}')) || {}; } catch(e){}
+try { marks = JSON.parse(LS.get('jvm-att-marks','{}')) || {}; } catch(e){}
+const T = {N: over, E: overE, S: extra, R: gone, P: pass, X: tests, Y: marks};   // X = a test, Y = its marks   // N Marathi name fix, E English name fix, S added student, R removed student
+const PERSIST = {N:'jvm-att-names', E:'jvm-att-namesE', S:'jvm-att-extra', R:'jvm-att-gone', P:'jvm-att-pass', X:'jvm-att-tests', Y:'jvm-att-marks'};
 const persist = p => LS.set(PERSIST[p], JSON.stringify(T[p]));
 const persistAll = () => Object.keys(T).forEach(persist);
 let rosterCache = {};
@@ -650,7 +719,7 @@ async function saveFile(name, text, plain){
 }
 const fname = (c, ym) => `Attendance_${c==='all'?'All_Classes':'Class_'+c}_${ym}.csv`;
 
-function refresh(){ renderMark(); if (screen === 'admin' && adminOn) renderAdmin(); }
+function refresh(){ renderMark(); if (screen === 'admin' && adminOn) renderAdmin(); if (screen === 'view') renderView(); }
 function setClass(c){
   cls = c; LS.set('jvm-att-class', String(c));
   buildTabs(); buildGrid(); buildEdit();
@@ -826,11 +895,12 @@ let screen = 'home', adminOn = false, leaveOk = false;
 const ADMIN_HASH = (() => { const f = p => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; const str = 'jvm-cbse|' + p; for (let i = 0; i < str.length; i++){ const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909); h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909); return (4294967296 * (2097151 & h2) + (h1>>>0)).toString(36); }; return {f, ok: f('Jvm@123')}; })();
 function show(sc){
   screen = sc;
-  $('home').hidden = sc !== 'home'; $('classScr').hidden = sc !== 'class'; $('adminScr').hidden = sc !== 'admin';
+  $('home').hidden = sc !== 'home'; $('classScr').hidden = sc !== 'class'; $('adminScr').hidden = sc !== 'admin'; $('viewScr').hidden = sc !== 'view'; $('pickScr').hidden = sc !== 'pick';
   document.body.classList.toggle('home', sc === 'home');
   barState(); window.scrollTo(0, 0);
 }
 function goHome(){
+  try { flushMarks(); curTest = null; } catch(e){}
   adminOn = false; $('adBody').hidden = true; $('adLogin').hidden = false; $('adPw').value = '';
   date = istToday(); month = date.slice(0,7); example = false; absent = new Set();
   buildTabs(); show('home');
@@ -848,6 +918,9 @@ function route(){
   const h = location.hash;
   if (/^#class\d$/.test(h) && CLASSES.includes(+h.slice(6))) openClass(+h.slice(6));
   else if (h === '#admin') openAdmin();
+  else if (h === '#progress') openView('prog');
+  else if (h === '#viewattendance') openView('att');
+  else if (h === '#attendance'){ date = istToday(); month = date.slice(0,7); example = false; absent = new Set(); buildTabs(); show('pick'); try { doSync(); } catch(e){} }
   else goHome();
 }
 window.addEventListener('hashchange', route);
@@ -858,8 +931,11 @@ $('adBack').addEventListener('click', () => { location.hash = '#home'; });
 $('clsBack').addEventListener('click', () => {
   const unsaved = absent.size > 0 && !example && !sameSet(absent, rec[rk(date,cls)] || []);
   if (unsaved && !leaveOk){ leaveOk = true; toast('toast','Attendance is not saved yet. Tap Home again to leave without saving.'); return; }
-  location.hash = '#home';
+  location.hash = '#attendance';
 });
+$('pkBack').addEventListener('click', () => { location.hash = '#home'; });
+$('takeBtn').addEventListener('click', () => { location.hash = '#attendance'; });
+$('vatBtn').addEventListener('click', () => { location.hash = '#viewattendance'; });
 $('adLogin').addEventListener('submit', e => {
   e.preventDefault();
   if (ADMIN_HASH.f($('adPw').value) !== ADMIN_HASH.ok){ toast('toastL','Wrong password.'); $('adPw').value = ''; return; }
@@ -869,7 +945,7 @@ $('adLogin').addEventListener('submit', e => {
 });
 // ---------- admin ----------
 let mcls = 7, rcls = 7, adPane = 'ov';
-const PANES = {ov:'ovPane', rep:'repView', stu:'stuPane', rec:'recPane', set:'setPane'};
+const PANES = {ov:'ovPane', rep:'repView', stu:'stuPane', tst:'tstPane', rec:'recPane', set:'setPane'};
 function chipRow(el, cur){ el.innerHTML = CLASSES.map(c => `<button class="chip" type="button" data-c="${c}" aria-pressed="${c===cur}">Class ${c}</button>`).join(''); }
 function admTab(p){
   adPane = p;
@@ -882,6 +958,7 @@ function renderAdmin(){
   else if (adPane === 'rep'){ chipRow($('rTabs'), rcls); renderReport(); }
   else if (adPane === 'stu'){ chipRow($('mTabs'), mcls); buildEdit(); }
   else if (adPane === 'rec') renderRec();
+  else if (adPane === 'tst'){ const ae = document.activeElement; if (!(ae && ae.closest && ae.closest('#mkBox'))) renderTests(); }
 }
 $('admTabs').addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b) admTab(b.dataset.p); });
 $('rTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ rcls = +b.dataset.c; renderAdmin(); } });
@@ -946,6 +1023,228 @@ $('recList').addEventListener('click', e => {
   else { delRec(rk(d,+b.dataset.c)); toast('toastD', `Deleted: Class ${b.dataset.c}, ${dateLabel(d)}.`); }
   loadDay(); renderMark(); renderRec(); updateTabs();
 });
+
+// ================= tests and marks =================
+const fmt = (x, d = 1) => x == null || isNaN(x) ? '–' : x.toFixed(d);
+const dshort = d => d.slice(8) + '-' + d.slice(5,7) + '-' + d.slice(0,4);
+const testList = c => Object.keys(tests).filter(id => +tests[id][0] === c).map(id => ({id, cls:+tests[id][0], name:tests[id][1], subj:tests[id][2], date:tests[id][3], total:+tests[id][4]})).sort((a,b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
+const marksOf = id => { const o = {}; (marks[id] || []).forEach(x => { const [r, v] = String(x).split(':'); o[+r] = v === 'A' ? 'A' : +v; }); return o; };
+const saveMarks = (id, o) => { const arr = Object.keys(o).map(Number).sort((a,b) => a-b).map(r => r + ':' + o[r]); if (arr.length) setKV('Y', id, arr); else delKV('Y', id); };
+const roster = t => { const m = marksOf(t.id); return rows(t.cls).filter(x => isActive(x, t.date) || m[x[0]] !== undefined); };
+function testStats(t){
+  const m = marksOf(t.id);
+  const entries = roster(t).map(x => ({r:x[0], en:x[1], v:m[x[0]]}));
+  const got = entries.filter(e => typeof e.v === 'number');
+  const sorted = [...got].sort((a,b) => b.v - a.v);
+  let rank = 0, last = null; sorted.forEach((e, i) => { if (e.v !== last){ rank = i + 1; last = e.v; } e.rank = rank; });
+  const avg = got.length ? got.reduce((a,e) => a + e.v, 0) / got.length : null;
+  return {entries, got, sorted, avg, avgPct: avg == null ? null : avg / t.total * 100, hi: got.length ? sorted[0].v : null, lo: got.length ? sorted[sorted.length-1].v : null,
+          absent: entries.filter(e => e.v === 'A').length, pending: entries.filter(e => e.v === undefined).length};
+}
+const BANDS = [[0,40,'Below 40'],[40,50,'40 to 49'],[50,60,'50 to 59'],[60,70,'60 to 69'],[70,80,'70 to 79'],[80,90,'80 to 89'],[90,101,'90 and above']];
+function bandsHtml(st, total){
+  const cnt = BANDS.map(([a,b]) => st.got.filter(e => { const p = e.v / total * 100; return p >= a && p < b; }).length), mx = Math.max(1, ...cnt);
+  return BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i style="width:${cnt[i]/mx*100}%"></i></div><b>${cnt[i]}</b></div>`).join('');
+}
+function lineChart(labels, series){
+  const W = 340, H = 185, L = 30, Rr = 12, Tp = 16, Bm = 30, n = labels.length;
+  const x = i => n === 1 ? L + (W - L - Rr) / 2 : L + (W - L - Rr) * i / (n - 1), y = v => Tp + (H - Tp - Bm) * (1 - v / 100);
+  let g = '';
+  [0,25,50,75,100].forEach(v => { g += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L-5}" y="${y(v)+3}" font-size="9" text-anchor="end" fill="var(--muted)">${v}</text>`; });
+  const step = Math.ceil(n / 6);
+  labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H-10}" font-size="9" text-anchor="middle" fill="var(--muted)">${esc(l)}</text>`; });
+  series.forEach((s, si) => {
+    let d = '', pen = false;
+    s.pts.forEach((v, i) => { if (v == null){ pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' '; pen = true; });
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" ${s.dash ? 'stroke-dasharray="4 3"' : ''} stroke-linejoin="round"/>`;
+    s.pts.forEach((v, i) => { if (v == null) return; g += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.4" fill="${s.color}"/>`; if (!s.dash && n <= 8) g += `<text x="${x(i).toFixed(1)}" y="${(y(v)-7).toFixed(1)}" font-size="9" font-weight="700" text-anchor="middle" fill="${s.color}">${Math.round(v)}</text>`; });
+  });
+  return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percentage by test">${g}</svg></div>`;
+}
+function attAll(c, row){   // attendance over every recorded day for this student
+  let h = 0, a = 0;
+  Object.keys(rec).forEach(k => { if (!k.endsWith('|' + c)) return; const d = k.split('|')[0]; if (rec[rk(d,'H')] || !isActive(row, d)) return; h++; if (rec[k].includes(row[0])) a++; });
+  return {h, a, pct: h ? (h - a) / h * 100 : null};
+}
+const subjectsOf = c => [...new Set(testList(c).map(t => t.subj))].sort();
+
+// ---------- admin: create tests and enter marks ----------
+let tcls = 7, curTest = null, mkCur = {}, mkTimer = null;
+function renderTests(){
+  chipRow($('tTabs'), tcls); $('tCls').textContent = tcls;
+  if (!$('tDate').value) $('tDate').value = istToday();
+  $('subjList').innerHTML = [...new Set(Object.values(tests).map(t => t[2]))].sort().map(x => `<option value="${esc(x)}">`).join('');
+  if (curTest && !tests[curTest]) curTest = null;
+  $('mkBox').hidden = !curTest; $('tstList').hidden = !!curTest; $('tTabs').hidden = !!curTest;
+  if (curTest){ renderMarks(); return; }
+  const tl = testList(tcls);
+  $('tItems').innerHTML = tl.length ? tl.map(t => { const st = testStats(t); return `<div class="rrow"><span style="min-width:0"><b>${esc(t.name)}</b><br><span class="hint">${esc(t.subj)} &middot; ${dshort(t.date)} &middot; out of ${t.total}<br>${st.got.length + st.absent} of ${st.entries.length} entered${st.avg != null ? ' &middot; average ' + fmt(st.avg) : ''}</span></span><span style="display:flex;gap:6px;flex:none"><button class="btn tiny" type="button" data-a="open" data-id="${t.id}">Marks</button><button class="btn tiny" type="button" data-a="del" data-id="${t.id}">Delete</button></span></div>`; }).join('') : '<p class="hint" style="margin:0">No test yet for this class. Create the first one above.</p>';
+}
+function openMarks(id){ flushMarks(); curTest = id; mkCur = marksOf(id); renderTests(); window.scrollTo(0, 0); }
+function renderMarks(){
+  const t = testList(tcls).find(x => x.id === curTest) || {id:curTest, cls:+tests[curTest][0], name:tests[curTest][1], subj:tests[curTest][2], date:tests[curTest][3], total:+tests[curTest][4]};
+  $('mkTitle').textContent = t.name; $('mkSub').textContent = `${t.subj} · ${dshort(t.date)} · out of ${t.total}`;
+  const att = rec[rk(t.date, t.cls)] || [];
+  $('mkList').innerHTML = roster(t).map(x => { const r = x[0], v = mkCur[r], isA = v === 'A'; return `<div class="mrow${isA ? ' isabs' : ''}" data-r="${r}"><span class="r">${r}</span><span class="nm">${esc(x[1])}${att.includes(r) ? '<br><span class="hint">absent in attendance</span>' : ''}</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" enterkeyhint="next" autocomplete="off" aria-label="Marks, roll ${r}" value="${typeof v === 'number' ? v : ''}" ${isA ? 'disabled' : ''}><button class="btn tiny ab" type="button" aria-pressed="${isA}">Absent</button></div>`; }).join('');
+  if (document.activeElement !== $('eName')){ $('eName').value = t.name; $('eSubj').value = t.subj; $('eDate').value = t.date; $('eTotal').value = t.total; }
+  mkSummary(t);
+}
+function mkSummary(t){
+  t = t || {total:+tests[curTest][4]};
+  const vals = Object.values(mkCur).filter(v => typeof v === 'number'); const n = $('mkList').querySelectorAll('.mrow').length;
+  $('mkSub').textContent = `${tests[curTest][2]} · ${dshort(tests[curTest][3])} · out of ${tests[curTest][4]}  |  entered ${Object.keys(mkCur).length} of ${n}${vals.length ? ' · average ' + fmt(vals.reduce((a,b)=>a+b,0)/vals.length) : ''}`;
+}
+function scheduleMarks(){ clearTimeout(mkTimer); mkTimer = setTimeout(flushMarks, 350); }
+function flushMarks(){ clearTimeout(mkTimer); mkTimer = null; if (curTest && tests[curTest]){ const a = JSON.stringify(marksOf(curTest)), b = JSON.stringify(mkCur); if (a !== b) saveMarks(curTest, mkCur); } }
+$('tTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ tcls = +b.dataset.c; renderTests(); } });
+$('tAdd').addEventListener('click', () => {
+  const name = $('tName').value.trim().replace(/\s+/g,' '), subj = $('tSubj').value.trim().replace(/\s+/g,' '), date = $('tDate').value, total = parseInt($('tTotal').value, 10);
+  if (!name){ toast('toastT','Enter the test name.'); return; }
+  if (!subj){ toast('toastT','Enter the subject.'); return; }
+  if (!date){ toast('toastT','Choose the date the test was conducted.'); return; }
+  if (!(total >= 1 && total <= 1000) || String($('tTotal').value).includes('.')){ toast('toastT','Total marks must be a whole number.'); return; }
+  const id = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  setKV('X', id, [String(tcls), name, subj, date, total]);
+  const att = rec[rk(date, 'H')] ? [] : (rec[rk(date, tcls)] || []);
+  if (att.length){ const o = {}; att.forEach(r => { o[r] = 'A'; }); saveMarks(id, o); }
+  $('tName').value = ''; $('tSubj').value = ''; $('tTotal').value = '';
+  openMarks(id);
+  if (att.length) toast('toastM', `${att.length} student(s) who were absent in attendance that day are marked Absent. Change them if needed.`);
+});
+$('tItems').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'open'){ openMarks(b.dataset.id); return; }
+  if (!b.dataset.armed){
+    b.textContent = 'Confirm?'; b.style.cssText = 'border-color:var(--red);color:var(--red)';
+    b.dataset.armed = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete'; b.style.cssText = ''; }, 4000); return;
+  }
+  clearTimeout(+b.dataset.armed); const id = b.dataset.id; delKV('X', id); delKV('Y', id); renderTests(); toast('toastT','Test deleted.');
+});
+$('mkBack').addEventListener('click', () => { flushMarks(); curTest = null; renderTests(); });
+$('mkList').addEventListener('input', e => {
+  const i = e.target.closest('input'); if (!i) return;
+  const r = +i.closest('.mrow').dataset.r, total = +tests[curTest][4];
+  let v = i.value.replace(/[^0-9]/g, ''); if (v !== i.value) i.value = v;
+  if (v === ''){ delete mkCur[r]; i.classList.remove('bad'); }
+  else if (+v > total){ i.classList.add('bad'); toast('toastM', `Marks cannot be more than ${total}.`); return; }
+  else { mkCur[r] = +v; i.classList.remove('bad'); }
+  scheduleMarks(); mkSummary();
+});
+$('mkList').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); const all = [...$('mkList').querySelectorAll('input:not([disabled])')], k = all.indexOf(e.target); if (all[k+1]) all[k+1].focus(); else e.target.blur(); } });
+$('mkList').addEventListener('click', e => {
+  const b = e.target.closest('.ab'); if (!b) return;
+  const row = b.closest('.mrow'), r = +row.dataset.r, inp = row.querySelector('input');
+  if (mkCur[r] === 'A'){ delete mkCur[r]; row.classList.remove('isabs'); inp.disabled = false; b.setAttribute('aria-pressed','false'); inp.focus(); }
+  else { mkCur[r] = 'A'; inp.value = ''; inp.classList.remove('bad'); inp.disabled = true; row.classList.add('isabs'); b.setAttribute('aria-pressed','true'); }
+  scheduleMarks(); mkSummary();
+});
+$('eSave').addEventListener('click', () => {
+  const name = $('eName').value.trim().replace(/\s+/g,' '), subj = $('eSubj').value.trim().replace(/\s+/g,' '), date = $('eDate').value, total = parseInt($('eTotal').value, 10);
+  const top = Math.max(0, ...Object.values(mkCur).filter(v => typeof v === 'number'));
+  if (!name || !subj || !date){ toast('toastM','Fill the name, subject and date.'); return; }
+  if (!(total >= 1 && total <= 1000) || String($('eTotal').value).includes('.')){ toast('toastM','Total marks must be a whole number.'); return; }
+  if (total < top){ toast('toastM', `A student already has ${top} marks, so the total cannot be less than ${top}.`); return; }
+  flushMarks(); setKV('X', curTest, [tests[curTest][0], name, subj, date, total]); renderMarks(); toast('toastM','Test details saved.');
+});
+
+// ---------- everyone: class progress (view only) ----------
+let vcls = 7, vseg = 'prog', vsubj = 'all', vstu = null, vmonth = '';
+let vmode = 'prog';
+function openView(m){ vmode = m || 'prog'; vstu = null; vseg = vmode; vsubj = 'all'; vmonth = istToday().slice(0,7); vday = ''; show('view'); renderView(); try { doSync(); } catch(e){} }
+$('viewBtn').addEventListener('click', () => { location.hash = '#progress'; });
+$('vwBack').addEventListener('click', () => { if (vstu != null){ vstu = null; renderView(); window.scrollTo(0,0); } else location.hash = '#home'; });
+$('vwTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ vcls = +b.dataset.c; vstu = null; vsubj = 'all'; renderView(); } });
+$('vwSeg').addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b){ vseg = b.dataset.p; vstu = null; renderView(); } });
+function renderView(){
+  chipRow($('vwTabs'), vcls);
+  const ma = vmode === 'att';
+  $('vwTitle').textContent = ma ? 'View attendance' : 'View progress'; $('vwSub').textContent = ma ? 'Daily and monthly \u00b7 view only' : 'Tests and marks \u00b7 view only';
+  if (ma) vseg = 'att'; else if (vseg === 'att') vseg = 'prog';
+  document.querySelector('#vwSeg [data-p="att"]').hidden = !ma;
+  document.querySelector('#vwSeg [data-p="prog"]').hidden = ma; document.querySelector('#vwSeg [data-p="tests"]').hidden = ma;
+  document.querySelectorAll('#vwSeg .vbtn').forEach(b => b.setAttribute('aria-selected', b.dataset.p === vseg));
+  ['prog','tests','att','stu'].forEach(k => { $('vw_' + k).hidden = k !== (vstu != null ? 'stu' : vseg); });
+  $('vwSeg').hidden = vstu != null || ma; $('vwTabs').hidden = vstu != null;
+  if (vstu != null) renderProfile(); else if (vseg === 'prog') renderProg(); else if (vseg === 'tests') renderTestsView(); else renderAttView();
+}
+function renderProg(){
+  const all = testList(vcls), tl = [...all].reverse(), ym = istToday().slice(0,7), R = report(vcls, ym);
+  const sel = vsubj === 'all' ? tl : tl.filter(t => t.subj === vsubj), stats = sel.map(t => ({t, st: testStats(t)}));
+  const withAvg = stats.filter(x => x.st.avgPct != null), clsAvg = withAvg.length ? withAvg.reduce((a, x) => a + x.st.avgPct, 0) / withAvg.length : null;
+  const latest = withAvg.length ? withAvg[withAvg.length - 1] : null;
+  let h = `<div class="stats"><div class="stat"><b>${all.length}</b><span>Tests held</span></div><div class="stat"><b>${fmt(clsAvg)}${clsAvg == null ? '' : '%'}</b><span>Class average${vsubj === 'all' ? '' : ' in ' + esc(vsubj)}</span></div><div class="stat"><b>${latest ? fmt(latest.st.avgPct, 0) + '%' : '–'}</b><span>${latest ? 'Latest: ' + esc(latest.t.name) : 'Latest test'}</span></div><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Attendance this month</span></div></div>`;
+  if (!all.length){ h += `<p class="hint">No tests have been added for Class ${vcls} yet. Test marks are added by the admin.</p>`; }
+  else {
+    const subs = subjectsOf(vcls);
+    h += `<div class="chips" id="vwSubj"><button class="chip" type="button" data-s="all" aria-pressed="${vsubj === 'all'}">All subjects</button>${subs.map(s => `<button class="chip" type="button" data-s="${esc(s)}" aria-pressed="${vsubj === s}">${esc(s)}</button>`).join('')}</div>`;
+    h += `<p class="label" style="margin:0">Class average by test (percentage)</p>` + (withAvg.length ? lineChart(withAvg.map(x => x.t.date.slice(8) + '/' + x.t.date.slice(5,7)), [{pts: withAvg.map(x => x.st.avgPct), color: 'var(--blue)'}]) : '<p class="hint">No marks entered yet.</p>');
+    const trs = rows(vcls).filter(x => isActive(x, istToday()) || tl.some(t => marksOf(t.id)[x[0]] !== undefined)).map(x => {
+      const ps = stats.map(s => { const v = marksOf(s.t.id)[x[0]]; return typeof v === 'number' ? v / s.t.total * 100 : null; }).filter(v => v != null);
+      const avg = ps.length ? ps.reduce((a,b) => a + b, 0) / ps.length : null, at = attAll(vcls, x);
+      return `<tr><td><button class="link" type="button" data-r="${x[0]}">${x[0]}. ${esc(x[1])}</button></td><td>${fmt(avg)}</td><td>${ps.length}</td><td>${fmt(at.pct)}</td></tr>`;
+    }).join('');
+    h += `<p class="label" style="margin:6px 0 0">Students (tap a name for the full record)</p><div class="tw"><table class="dt"><thead><tr><th>Student</th><th>Avg %</th><th>Tests</th><th>Attend. %</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+  }
+  $('vw_prog').innerHTML = h;
+}
+$('vw_prog').addEventListener('click', e => {
+  const sb = e.target.closest('#vwSubj .chip'); if (sb){ vsubj = sb.dataset.s; renderView(); return; }
+  const b = e.target.closest('.link'); if (b){ vstu = +b.dataset.r; renderView(); window.scrollTo(0,0); }
+});
+function renderTestsView(){
+  const tl = testList(vcls);
+  if (!tl.length){ $('vw_tests').innerHTML = `<p class="hint">No tests have been added for Class ${vcls} yet.</p>`; return; }
+  $('vw_tests').innerHTML = tl.map((t, i) => {
+    const st = testStats(t);
+    const body = `<p class="sumline">Appeared ${st.got.length}${st.absent ? ' &middot; Absent ' + st.absent : ''} &middot; Average <b>${fmt(st.avg)}</b> / ${t.total} (${fmt(st.avgPct)}%) &middot; Highest ${st.hi == null ? '–' : st.hi} &middot; Lowest ${st.lo == null ? '–' : st.lo}</p>
+      <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${bandsHtml(st, t.total)}</div>
+      <div class="tw"><table class="dt"><thead><tr><th>Rank</th><th>Student</th><th>Marks</th><th>%</th></tr></thead><tbody>${[...st.entries].sort((a,b) => (a.rank || 999) - (b.rank || 999) || a.r - b.r).map(e => `<tr><td>${e.rank || ''}</td><td>${e.r}. ${esc(e.en)}</td><td>${typeof e.v === 'number' ? e.v + ' / ' + t.total : e.v === 'A' ? 'Absent' : '–'}</td><td>${typeof e.v === 'number' ? fmt(e.v / t.total * 100) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<details class="edit"${i === 0 ? ' open' : ''}><summary>${esc(t.name)}<span class="hint">${esc(t.subj)} &middot; ${dshort(t.date)} &middot; out of ${t.total} &middot; average ${fmt(st.avgPct, 0)}%</span></summary><div class="edit-body">${body}</div></details>`;
+  }).join('');
+}
+let vday = '';
+function renderAttView(){
+  const today = istToday(), ym = vmonth || today.slice(0,7), day = vday || today;
+  const R = report(vcls, ym), n = R.list.length;
+  // ---- one day
+  const act = activeRows(vcls, day), hol = !!rec[rk(day,'H')], sv = rec[rk(day,vcls)];
+  let dayH;
+  if (hol) dayH = `<p class="hint">${dshort(day)} was a holiday.</p>`;
+  else if (!sv) dayH = `<p class="hint">Attendance for ${dshort(day)} is not saved yet.</p>`;
+  else {
+    const ab = act.filter(x => sv.includes(x[0])), tot = act.length, pr = tot - ab.length;
+    dayH = `<div class="stats"><div class="stat"><b>${tot ? fmt(pr / tot * 100) + '%' : '–'}</b><span>Attendance</span></div><div class="stat"><b>${pr}</b><span>Present</span></div><div class="stat"><b>${ab.length}</b><span>Absent</span></div><div class="stat"><b>${tot}</b><span>Students</span></div></div>` +
+      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students (${ab.length})</p><ul class="names">${ab.map(x => `<li><span class="r">${x[0]}</span><span>${esc(x[1])}</span></li>`).join('')}</ol>` : `<p class="hint">Nobody was absent. 🎉</p>`);
+  }
+  // ---- month
+  const dayRows = R.days.filter(d => d.held || d.hol).map(d => { const tot = activeRows(vcls, d.ds).length, ab = d.abs.length; return `<tr><td>${dshort(d.ds)} ${DOW[d.dow]}</td><td>${d.hol ? 'Holiday' : ab}</td><td>${d.hol ? '' : (tot ? fmt((tot - ab) / tot * 100) : '–')}</td></tr>`; }).join('');
+  const rowsH = R.list.map(x => `<tr><td>${x.r}. ${esc(x.en)}</td><td>${x.h ? x.p + ' / ' + x.h : '–'}</td><td>${x.h ? x.a : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('');
+  $('vw_att').innerHTML = `<p class="label" style="margin:0">Day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}
+    <p class="label" style="margin:10px 0 0">Month</p><div class="dates"><input id="vwMonth" type="month" value="${ym}" aria-label="Month"></div>
+    <div class="stats"><div class="stat"><b>${R.held}</b><span>Days held</span></div><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Class attendance</span></div><div class="stat"><b>${n}</b><span>Students</span></div><div class="stat"><b>${R.days.filter(d => d.hol).length}</b><span>Holidays</span></div></div>
+    <p class="label" style="margin:6px 0 0">Each student</p><div class="tw"><table class="dt"><thead><tr><th>Student</th><th>Present</th><th>Absent</th><th>%</th></tr></thead><tbody>${rowsH}</tbody></table></div>
+    ${dayRows ? `<p class="label" style="margin:6px 0 0">Day by day</p><div class="tw"><table class="dt"><thead><tr><th>Date</th><th>Absent</th><th>Attendance %</th></tr></thead><tbody>${dayRows}</tbody></table></div>` : ''}`;
+}
+$('vw_att').addEventListener('change', e => {
+  if (e.target.id === 'vwMonth' && e.target.value){ vmonth = e.target.value; renderAttView(); }
+  if (e.target.id === 'vwDay' && e.target.value){ vday = e.target.value; renderAttView(); }
+});
+function renderProfile(){
+  const row = rows(vcls).find(x => x[0] === vstu); if (!row){ vstu = null; renderView(); return; }
+  const tl = [...testList(vcls)].reverse(), at = attAll(vcls, row);
+  const mine = tl.map(t => { const st = testStats(t), v = marksOf(t.id)[vstu], e = st.entries.find(x => x.r === vstu); return {t, st, v, pct: typeof v === 'number' ? v / t.total * 100 : null, rank: e && e.rank}; });
+  const taken = mine.filter(m => m.pct != null), avg = taken.length ? taken.reduce((a, m) => a + m.pct, 0) / taken.length : null;
+  const subj = {}; taken.forEach(m => { (subj[m.t.subj] = subj[m.t.subj] || []).push(m.pct); });
+  let h = `<div class="top"><div class="ttl"><b>${esc(row[1])}</b><span>Class ${vcls} &middot; roll ${row[0]}</span></div></div>
+   <div class="stats"><div class="stat"><b>${fmt(avg)}${avg == null ? '' : '%'}</b><span>Average in tests</span></div><div class="stat"><b>${taken.length}</b><span>Tests written</span></div><div class="stat"><b>${at.pct == null ? '–' : fmt(at.pct) + '%'}</b><span>Attendance (${at.h} days)</span></div><div class="stat"><b>${at.a}</b><span>Days absent</span></div></div>`;
+  if (taken.length){
+    h += `<p class="label" style="margin:0">Student and class average by test (percentage)</p>` + lineChart(mine.map(m => m.t.date.slice(8) + '/' + m.t.date.slice(5,7)), [{pts: mine.map(m => m.st.avgPct), color: 'var(--muted)', dash: true}, {pts: mine.map(m => m.pct), color: 'var(--blue)'}]) + `<p class="hint" style="margin:0">Solid line: this student. Dashed line: class average.</p>`;
+    h += `<p class="label" style="margin:6px 0 0">By subject</p><div class="tw"><table class="dt"><thead><tr><th>Subject</th><th>Tests</th><th>Average %</th></tr></thead><tbody>${Object.keys(subj).sort().map(s => `<tr><td>${esc(s)}</td><td>${subj[s].length}</td><td>${fmt(subj[s].reduce((a,b) => a + b, 0) / subj[s].length)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  h += `<p class="label" style="margin:6px 0 0">All tests</p>` + (mine.length ? `<div class="tw"><table class="dt"><thead><tr><th>Test</th><th>Date</th><th>Marks</th><th>%</th><th>Rank</th></tr></thead><tbody>${[...mine].reverse().map(m => `<tr><td>${esc(m.t.name)}<br><span class="hint">${esc(m.t.subj)}</span></td><td>${dshort(m.t.date)}</td><td>${typeof m.v === 'number' ? m.v + ' / ' + m.t.total : m.v === 'A' ? 'Absent' : '–'}</td><td>${fmt(m.pct)}</td><td>${m.rank || ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">No tests yet.</p>');
+  $('vw_stu').innerHTML = h;
+}
+
 function afterRoster(){
   invalidateRoster(); buildGrid(); buildEdit(); updateTabs();
   absent = new Set([...absent].filter(r => has(cls, r))); 
@@ -963,14 +1262,14 @@ $('addBtn').addEventListener('click', () => {
 });
 
 $('bkCopy').addEventListener('click', () => {
-  const ta = document.createElement('textarea'); ta.value = JSON.stringify({v:2, rec, names:over, namesE:overE, extra, gone}); ta.style.cssText='position:fixed;opacity:0;left:0;top:0'; document.body.appendChild(ta);
+  const ta = document.createElement('textarea'); ta.value = JSON.stringify({v:3, rec, names:over, namesE:overE, extra, gone, tests, marks}); ta.style.cssText='position:fixed;opacity:0;left:0;top:0'; document.body.appendChild(ta);
   copyText(ta.value, ta, 'toast3', 'Backup copied.').finally(()=>setTimeout(()=>ta.remove(),50));
 });
 $('bkMerge').addEventListener('click', () => {
   try {
     const o = JSON.parse($('bkText').value.trim());
     if (!o || typeof o.rec !== 'object') throw 0;
-    Object.keys(o.rec).forEach(k => setRec(k, o.rec[k])); [['N','names'],['E','namesE'],['S','extra'],['R','gone']].forEach(([p,f]) => { if (o[f] && typeof o[f]==='object') Object.keys(o[f]).forEach(k => setKV(p, k, o[f][k])); });
+    Object.keys(o.rec).forEach(k => setRec(k, o.rec[k])); [['N','names'],['E','namesE'],['S','extra'],['R','gone'],['X','tests'],['Y','marks']].forEach(([p,f]) => { if (o[f] && typeof o[f]==='object') Object.keys(o[f]).forEach(k => setKV(p, k, o[f][k])); });
     $('bkText').value=''; afterRoster(); loadDay(); refresh();
     toast('toast3', 'Merged '+Object.keys(o.rec).length+' saved day(s).');
   } catch(e){ toast('toast3','That is not a valid backup.'); }
@@ -992,8 +1291,8 @@ function ensureMeta(){
   Object.keys(T).forEach(p => Object.keys(T[p]).forEach(k => { if (!meta[p+'|'+k]){ meta[p+'|'+k] = {t:nowT(), d:0, p:false}; ch = true; } }));
   if (ch) saveMeta();
 }
-const isKV = k => k.length > 2 && k[1] === '|' && 'NESRP'.includes(k[0]);
-const valueOf = k => isKV(k) ? (k[0] === 'S' ? T.S[k.slice(2)] : [T[k[0]][k.slice(2)]]) : (rec[k] || []);
+const isKV = k => k.length > 2 && k[1] === '|' && 'NESRPXY'.includes(k[0]);
+const valueOf = k => isKV(k) ? ('SXY'.includes(k[0]) ? T[k[0]][k.slice(2)] : [T[k[0]][k.slice(2)]]) : (rec[k] || []);
 let qt = null;
 function queueSync(){ if (!sync.url || !sync.token) return; clearTimeout(qt); qt = setTimeout(doSync, 1200); }
 async function doSync(){
@@ -1014,7 +1313,7 @@ async function doSync(){
     let applied = false, namesChanged = false;
     (j.rows || []).forEach(r => {
       const m = meta[r.k]; if (m && r.t <= m.t) return;
-      if (isKV(r.k)){ const p = r.k[0], nk = r.k.slice(2); if (r.d) delete T[p][nk]; else T[p][nk] = (p === 'S') ? r.v : r.v[0]; namesChanged = true; }
+      if (isKV(r.k)){ const p = r.k[0], nk = r.k.slice(2); if (r.d) delete T[p][nk]; else T[p][nk] = ('SXY'.includes(p)) ? r.v : r.v[0]; namesChanged = true; }
       else { if (r.d) delete rec[r.k]; else rec[r.k] = r.v; }
       meta[r.k] = {t:r.t, d:r.d?1:0, p:true}; applied = true;
     });
@@ -1087,7 +1386,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 41;
+const APP_V = 44;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
@@ -1098,7 +1397,7 @@ async function checkUpdate(force){
     if (!r.ok) return;
     const m = /const APP_V = (\d+);/.exec(await r.text());
     if (!m || +m[1] <= APP_V) return;
-    const busy = screen !== 'home' && absent.size > 0 && !sameSet(absent, rec[rk(date,cls)] || []);
+    const busy = screen === 'class' && absent.size > 0 && !sameSet(absent, rec[rk(date,cls)] || []);
     if (busy) return;
     let n = 0; try { n = +(sessionStorage.getItem('jvm-upd') || 0); } catch(e){}
     if (n >= 3) return;
