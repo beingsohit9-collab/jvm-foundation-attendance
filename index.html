@@ -156,7 +156,7 @@ body.home{background:var(--homebg)}
 .stat span{font-size:.8rem;color:var(--muted)}
 .dt{border-collapse:collapse;width:100%;font-size:.85rem}
 .dt th,.dt td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-.dt th:first-child,.dt td:first-child{text-align:left}
+.dt th:first-child,.dt td:first-child,.dt .l{text-align:left}.tt{font-size:.75rem}.tt th,.tt td{padding:6px 3px}.tt td.l+td.l{white-space:normal;width:34%}.tt th.l:first-child,.tt td.l:first-child{width:1%}
 .pbar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--blue);border-radius:6px}
 .prow{display:grid;grid-template-columns:4.2em 1fr 3.6em;gap:10px;align-items:center;font-size:.9rem}
@@ -238,7 +238,7 @@ html:has(body.home){background:#ffffff}
 .chartbox{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 6px}
 .chartbox svg{display:block;width:100%;height:auto}
 .link{font:inherit;background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-.brow{display:grid;grid-template-columns:4.6em 1fr 2.2em;gap:8px;align-items:center;font-size:.85rem}
+.brow{display:grid;grid-template-columns:7.6em 1fr 2.2em;gap:8px;align-items:center;font-size:.85rem}.brow span{white-space:nowrap}
 .brow b{text-align:right;font-variant-numeric:tabular-nums}
 .sumline{font-size:.88rem;color:var(--muted);margin:0 0 8px}
 details.edit>summary .hint{display:block;font-weight:400}
@@ -265,7 +265,7 @@ details.edit>summary .hint{display:block;font-weight:400}
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 45 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 46 &middot; Updated 28 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -1150,10 +1150,10 @@ $('eSave').addEventListener('click', () => {
 // ---------- everyone: class progress (view only) ----------
 let vcls = 7, vseg = 'prog', vsubj = 'all', vstu = null, vmonth = '';
 let vmode = 'prog';
-function openView(m){ vmode = m || 'prog'; vstu = null; vseg = vmode; vsubj = 'all'; vmonth = istToday().slice(0,7); vday = ''; show('view'); renderView(); try { doSync(); } catch(e){} }
+function openView(m){ vmode = m || 'prog'; vstu = null; vseg = vmode; vsubj = 'all'; vmonth = istToday().slice(0,7); vday = ''; vtest = ''; show('view'); renderView(); try { doSync(); } catch(e){} }
 $('viewBtn').addEventListener('click', () => { location.hash = '#progress'; });
 $('vwBack').addEventListener('click', () => { if (vstu != null){ vstu = null; renderView(); window.scrollTo(0,0); } else location.hash = '#home'; });
-$('vwTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ vcls = +b.dataset.c; vstu = null; vsubj = 'all'; renderView(); } });
+$('vwTabs').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b){ vcls = +b.dataset.c; vstu = null; vsubj = 'all'; vtest = ''; renderView(); } });
 $('vwSeg').addEventListener('click', e => { const b = e.target.closest('.vbtn'); if (b){ vseg = b.dataset.p; vstu = null; renderView(); } });
 function renderView(){
   chipRow($('vwTabs'), vcls);
@@ -1181,7 +1181,7 @@ function renderProg(){
     const trs = rows(vcls).filter(x => isActive(x, istToday()) || tl.some(t => marksOf(t.id)[x[0]] !== undefined)).map(x => {
       const got = stats.map(s => { const v = marksOf(s.t.id)[x[0]]; return typeof v === 'number' ? [v, s.t.total] : null; }).filter(v => v), ps = got;
       const avg = got.length ? got.reduce((a,g) => a + g[0], 0) / got.reduce((a,g) => a + g[1], 0) * 100 : null, at = attAll(vcls, x);
-      return `<tr><td><button class="link" type="button" data-r="${x[0]}">${x[0]}. ${esc(x[1])}</button></td><td>${fmt(avg)}</td><td>${ps.length}</td><td>${fmt(at.pct)}</td></tr>`;
+      return `<tr><td><button class="link" type="button" data-r="${x[0]}">${esc(x[1])}</button></td><td>${fmt(avg)}</td><td>${ps.length}</td><td>${fmt(at.pct)}</td></tr>`;
     }).join('');
     h += `<p class="label" style="margin:6px 0 0">Students (tap a name for the full record)</p><div class="tw"><table class="dt"><thead><tr><th>Student</th><th>Avg %</th><th>Tests</th><th>Attend. %</th></tr></thead><tbody>${trs}</tbody></table></div>`;
   }
@@ -1191,17 +1191,36 @@ $('vw_prog').addEventListener('click', e => {
   const sb = e.target.closest('#vwSubj .chip'); if (sb){ vsubj = sb.dataset.s; renderView(); return; }
   const b = e.target.closest('.link'); if (b){ vstu = +b.dataset.r; renderView(); window.scrollTo(0,0); }
 });
+let vtest = '';
 function renderTestsView(){
   const tl = testList(vcls);
   if (!tl.length){ $('vw_tests').innerHTML = `<p class="hint">No tests have been added for Class ${vcls} yet.</p>`; return; }
-  $('vw_tests').innerHTML = tl.map((t, i) => {
-    const st = testStats(t);
-    const body = `<p class="sumline">Appeared ${st.got.length}${st.absent ? ' &middot; Absent ' + st.absent : ''} &middot; Average <b>${fmt(st.avg)}</b> / ${t.total} (${fmt(st.avgPct)}%) &middot; Highest ${st.hi == null ? '–' : st.hi} &middot; Lowest ${st.lo == null ? '–' : st.lo}</p>
-      <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${bandsHtml(st, t.total)}</div>
-      <div class="tw"><table class="dt"><thead><tr><th>Rank</th><th>Student</th><th>Marks</th><th>%</th></tr></thead><tbody>${[...st.entries].sort((a,b) => (a.rank || 999) - (b.rank || 999) || a.r - b.r).map(e => `<tr><td>${e.rank || ''}</td><td>${e.r}. ${esc(e.en)}</td><td>${typeof e.v === 'number' ? e.v + ' / ' + t.total : e.v === 'A' ? 'Absent' : '–'}</td><td>${typeof e.v === 'number' ? fmt(e.v / t.total * 100) : ''}</td></tr>`).join('')}</tbody></table></div>`;
-    return `<details class="edit"${i === 0 ? ' open' : ''}><summary>${esc(t.name)}<span class="hint">${esc(t.subj)} &middot; ${dshort(t.date)} &middot; out of ${t.total} &middot; average ${fmt(st.avgPct, 0)}%</span></summary><div class="edit-body">${body}</div></details>`;
-  }).join('');
+  const latest = {}; tl.forEach(t => { if (!latest[t.name] || t.date > latest[t.name]) latest[t.name] = t.date; });
+  const names = Object.keys(latest).sort((a, b) => latest[b].localeCompare(latest[a]) || a.localeCompare(b));
+  if (!names.includes(vtest)) vtest = names[0];
+  const grp = tl.filter(t => t.name === vtest), order = ['Maths','Science','English'];
+  grp.sort((a, b) => { const i = order.indexOf(a.subj), j = order.indexOf(b.subj); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.subj.localeCompare(b.subj); });
+  const ms = grp.map(t => marksOf(t.id));
+  const ids = new Set(); grp.forEach((t, i) => roster(t).forEach(x => ids.add(x[0])));
+  const nameOf = {}; grp.forEach(t => roster(t).forEach(x => nameOf[x[0]] = x[1]));
+  const list = [...ids].sort((a, b) => a - b).map(r => {
+    let got = 0, mx = 0, any = false;
+    const cells = grp.map((t, i) => { const v = ms[i][r]; if (typeof v === 'number'){ got += v; mx += t.total; any = true; return String(v); } return v === 'A' ? 'A' : '–'; });
+    return {r, en: nameOf[r], cells, got, mx, pct: mx ? got / mx * 100 : null, any};
+  });
+  const ranked = list.filter(x => x.pct != null).sort((a, b) => b.pct - a.pct); let rk = 0, lp = null;
+  ranked.forEach((x, i) => { if (x.pct !== lp){ rk = i + 1; lp = x.pct; } x.rank = rk; });
+  const sorted = [...ranked, ...list.filter(x => x.pct == null)];
+  const avg = ranked.length ? ranked.reduce((a, x) => a + x.pct, 0) / ranked.length : null;
+  const cnt = BANDS.map(([a, b]) => ranked.filter(x => x.pct >= a && x.pct < b).length), mxc = Math.max(1, ...cnt);
+  const dates = [...new Set(grp.map(t => dshort(t.date)))].join(', ');
+  $('vw_tests').innerHTML = `<div class="chips" id="vwTest">${names.map(n => `<button class="chip" type="button" data-t="${esc(n)}" aria-pressed="${n === vtest}">${esc(n)}</button>`).join('')}</div>
+    <p class="sumline">${esc(vtest)} &middot; ${dates} &middot; Appeared ${ranked.length} &middot; Class average <b>${fmt(avg)}${avg == null ? '' : '%'}</b> &middot; Highest ${ranked.length ? fmt(ranked[0].pct) + '%' : '–'} &middot; Lowest ${ranked.length ? fmt(ranked[ranked.length - 1].pct) + '%' : '–'}</p>
+    <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div>
+    <div class="tw"><table class="dt tt"><thead><tr><th class="l">Rank</th><th class="l">Student</th>${grp.map(t => `<th>${esc(t.subj)}<br><span class="hint">/ ${t.total}</span></th>`).join('')}<th>Total</th><th>%</th></tr></thead><tbody>${sorted.map(x => `<tr><td class="l">${x.rank || ''}</td><td class="l">${esc(x.en)}</td>${x.cells.map(c => `<td>${c}</td>`).join('')}<td>${x.any ? x.got : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">A = absent. Percentage is out of the subjects the student appeared in.</p>`;
 }
+$('vw_tests').addEventListener('click', e => { const b = e.target.closest('#vwTest .chip'); if (b){ vtest = b.dataset.t; renderTestsView(); } });
 let vday = '';
 function renderAttView(){
   const today = istToday(), ym = vmonth || today.slice(0,7), day = vday || today;
@@ -1214,11 +1233,11 @@ function renderAttView(){
   else {
     const ab = act.filter(x => sv.includes(x[0])), tot = act.length, pr = tot - ab.length;
     dayH = `<div class="stats"><div class="stat"><b>${tot ? fmt(pr / tot * 100) + '%' : '–'}</b><span>Attendance</span></div><div class="stat"><b>${pr}</b><span>Present</span></div><div class="stat"><b>${ab.length}</b><span>Absent</span></div><div class="stat"><b>${tot}</b><span>Students</span></div></div>` +
-      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students (${ab.length})</p><ul class="names">${ab.map(x => `<li><span class="r">${x[0]}</span><span>${esc(x[1])}</span></li>`).join('')}</ol>` : `<p class="hint">Nobody was absent. 🎉</p>`);
+      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students (${ab.length})</p><ul class="names">${ab.map(x => `<li><span>${esc(x[1])}</span></li>`).join('')}</ol>` : `<p class="hint">Nobody was absent. 🎉</p>`);
   }
   // ---- month
   const dayRows = R.days.filter(d => d.held || d.hol).map(d => { const tot = activeRows(vcls, d.ds).length, ab = d.abs.length; return `<tr><td>${dshort(d.ds)} ${DOW[d.dow]}</td><td>${d.hol ? 'Holiday' : ab}</td><td>${d.hol ? '' : (tot ? fmt((tot - ab) / tot * 100) : '–')}</td></tr>`; }).join('');
-  const rowsH = R.list.map(x => `<tr><td>${x.r}. ${esc(x.en)}</td><td>${x.h ? x.p + ' / ' + x.h : '–'}</td><td>${x.h ? x.a : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('');
+  const rowsH = R.list.map(x => `<tr><td>${esc(x.en)}</td><td>${x.h ? x.p + ' / ' + x.h : '–'}</td><td>${x.h ? x.a : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('');
   $('vw_att').innerHTML = `<p class="label" style="margin:0">Day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}
     <p class="label" style="margin:10px 0 0">Month</p><div class="dates"><input id="vwMonth" type="month" value="${ym}" aria-label="Month"></div>
     <div class="stats"><div class="stat"><b>${R.held}</b><span>Days held</span></div><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Class attendance</span></div><div class="stat"><b>${n}</b><span>Students</span></div><div class="stat"><b>${R.days.filter(d => d.hol).length}</b><span>Holidays</span></div></div>
@@ -1399,7 +1418,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 45;
+const APP_V = 46;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
