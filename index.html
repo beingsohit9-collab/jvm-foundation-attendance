@@ -240,6 +240,49 @@ html:has(body.home){background:#ffffff}
 .link{font:inherit;background:none;border:0;padding:0;color:var(--blue);font-weight:600;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .brow{display:grid;grid-template-columns:7.6em 1fr 2.2em;gap:8px;align-items:center;font-size:.85rem}.brow span{white-space:nowrap}
 .brow b{text-align:right;font-variant-numeric:tabular-nums}
+/* ===== v60 dashboard look ===== */
+.gc4{--gc:#2f8f5b}.gc3{--gc:#1f5fbf}.gc2{--gc:#d98e04}.gc1{--gc:#d64545}.gc0{--gc:#9aa5bf}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 14px;color:#fff;background:linear-gradient(135deg,#0a2a5e 0%,#0c3472 45%,#1b5cc0 100%);box-shadow:0 10px 26px -10px rgba(12,52,114,.55);display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+.hero:before{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 70%)}
+.hero .hl{min-width:0;position:relative}
+.hero .kick{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.hero h2{margin:2px 0 2px;font-size:1.6rem;line-height:1.15;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.hero .sub{margin:0;font-size:.85rem;opacity:.8}
+.ring{--d:0deg;position:relative;width:104px;height:104px;border-radius:50%;background:conic-gradient(#fff var(--d),rgba(255,255,255,.2) 0);display:grid;place-items:center}
+.ring>div{width:82px;height:82px;border-radius:50%;background:#0d3b86;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.ring b{font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums}.ring b small{font-size:.8rem;font-weight:700}.ring span{font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-top:2px}
+.hstats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-top:8px;position:relative}
+.hstats div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;min-width:0}
+.hstats b{display:block;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}.hstats span{display:block;font-size:.7rem;opacity:.8;line-height:1.2}
+.hero .shift{grid-column:1/-1;margin:8px 0 0;position:relative}
+.hero .shift .btn,.hero .shift input{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.hero .shift .btn:disabled{opacity:.4}
+.hero .shift input{color-scheme:dark}
+.sbox{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:0 12px;box-shadow:0 4px 14px -8px rgba(12,52,114,.35);margin:2px 0 10px}
+.sbox svg{flex:none;color:var(--muted)}
+.sbox input{flex:1;min-width:0;font:inherit;font-size:1rem;border:0;outline:0;background:transparent;color:var(--fg);padding:13px 0}
+.sres{display:flex;flex-direction:column;gap:6px;margin:-2px 0 10px}
+.cardx{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin:12px 0 0;box-shadow:0 6px 18px -14px rgba(12,52,114,.5)}
+.cardx>.label:first-child{margin-top:0!important}
+.chd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}.chd h3{margin:0;font-size:1.02rem;font-weight:800;color:var(--blue)}.chd span{font-size:.78rem;color:var(--muted)}
+.pb{height:9px;border-radius:99px;background:#e6ebf5;overflow:hidden}.pb i{display:block;height:100%;border-radius:99px;background:var(--gc,#1f5fbf)}
+.tc{padding:12px;border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:linear-gradient(180deg,#fff,#f7f9fe)}.tc:last-child{margin-bottom:0}
+.tc .th{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.tc .th b{display:block;font-size:1rem}.tc .th span{font-size:.78rem;color:var(--muted)}
+.tc .tv{font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gc)}.tc .tv small{font-size:.85rem}
+.tc .tm{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tc .tm span{font-size:.75rem;background:#eef2fb;border-radius:99px;padding:3px 10px;color:var(--muted)}.tc .tm b{color:var(--fg)}
+.sg{margin:0 0 12px}.sg:last-child{margin:0}.sg>b{display:block;margin-bottom:6px}
+.sgr{display:grid;grid-template-columns:6.6em 1fr 3em;gap:8px;align-items:center;font-size:.82rem;margin:4px 0}.sgr em{font-style:normal;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgr b{text-align:right;font-variant-numeric:tabular-nums}
+.link.sr,.sr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--fg);text-decoration:none;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:9px 11px;cursor:pointer;min-width:0;-webkit-appearance:none;appearance:none}
+.sr:active{background:#eef3fc}
+.sr .rk{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.9rem;background:#eaf0fb;color:var(--blue)}
+.sr .rk.m1{background:linear-gradient(135deg,#f6d365,#e8a73a);color:#5a3a00}.sr .rk.m2{background:linear-gradient(135deg,#e3e8ef,#b9c3d3);color:#2f3b52}.sr .rk.m3{background:linear-gradient(135deg,#f0c8a0,#cf8a4f);color:#4a2a08}
+.sr .sm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.sr .sm b{font-weight:700;font-size:.95rem;overflow-wrap:anywhere;line-height:1.2}.sr .sm em{font-style:normal;font-size:.74rem;color:var(--muted);line-height:1.25}
+.sr .sv{flex:none;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--gc)}.sr .sv small{font-size:.7rem}
+.slist{display:flex;flex-direction:column;gap:7px}
+.two2{display:grid;grid-template-columns:1fr;gap:0}
+.stat{border-radius:14px;background:linear-gradient(180deg,#fff,#f4f7fd);box-shadow:0 6px 16px -14px rgba(12,52,114,.5)}.cardx .dates{margin-bottom:10px}.cardx .stats{margin-bottom:8px}
+@media(min-width:560px){.two2{grid-template-columns:1fr 1fr;gap:12px}}
+
 .sumline{font-size:.88rem;color:var(--muted);margin:0 0 8px}
 details.edit>summary .hint{display:block;font-weight:400}
 #printArea{display:none}
@@ -320,7 +363,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 59 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 60 &middot; Updated 28 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -1133,7 +1176,7 @@ function testStats(t){
 const BANDS = [[0,40,'Below 40'],[40,50,'40 to 49'],[50,60,'50 to 59'],[60,70,'60 to 69'],[70,80,'70 to 79'],[80,90,'80 to 89'],[90,101,'90 and above']];
 function bandsHtml(st, total){
   const cnt = BANDS.map(([a,b]) => st.got.filter(e => { const p = e.v / total * 100; return p >= a && p < b; }).length), mx = Math.max(1, ...cnt);
-  return BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i class="b${i}" style="width:${cnt[i]/mx*100}%"></i></div><b>${cnt[i]}</b></div>`).join('');
+  return BANDS.map((b, i) => `<div class="brow"><span>${b[2].replace('and above', '% and above').replace(/^(\d+ and)/,'$1')}${b[2].includes('above') ? '' : '%'}</span><div class="pbar"><i class="b${i}" style="width:${cnt[i]/mx*100}%"></i></div><b>${cnt[i]}</b></div>`).join('');
 }
 function lineChart(labels, series){
   const W = 340, H = 185, L = 30, Rr = 12, Tp = 16, Bm = 30, n = labels.length;
@@ -1281,20 +1324,48 @@ function classProgress(c){
   const gstat = gs.map((g, i) => { const ps = list.map(x => x.per[i].pct).filter(p => p != null); return {g, n: ps.length, avg: ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, hi: ps.length ? Math.max(...ps) : null, lo: ps.length ? Math.min(...ps) : null, subs: g.tests.map(t => ({t, st: testStats(t)}))}; });
   return {gs, list, ranked, gstat, avg: ranked.length ? ranked.reduce((a, x) => a + x.pct, 0) / ranked.length : null};
 }
+const gcl = p => p == null ? 'gc0' : p >= 75 ? 'gc4' : p >= 50 ? 'gc3' : p >= 35 ? 'gc2' : 'gc1';
+const pbar = p => `<div class="pb ${gcl(p)}"><i style="width:${p == null ? 0 : Math.max(2, Math.min(100, p))}%"></i></div>`;
+const pc = p => p == null ? '–' : fmt(p) + '%';
+function hero(o){
+  const d = o.p == null ? 0 : Math.round(Math.max(0, Math.min(100, o.p)) * 3.6);
+  return `<section class="hero"><div class="hl"><span class="kick">${o.kick}</span><h2>${o.title}</h2><p class="sub">${o.sub || ''}</p></div>${o.p === undefined ? '' : `<div class="ring" style="--d:${d}deg"><div><b>${o.p == null ? '–' : fmt(o.p)}${o.p == null ? '' : '<small>%</small>'}</b><span>${o.pl || ''}</span></div></div>`}<div class="hstats">${o.stats.map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>${o.extra || ''}</section>`;
+}
+const SRCH_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const searchBox = ph => `<div class="sbox">${SRCH_SVG}<input class="sin" type="search" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div><div class="sres" hidden></div>`;
+function stuRow(x, P, mode){
+  const at = x.att, tests = P.gs.map((g, i) => esc(g.name) + ' ' + (x.per[i].any ? Math.round(x.per[i].pct) + '%' : 'AB')).join(' · ');
+  if (mode === 'att') return `<button class="link sr ${gcl(at.pct)}" type="button" data-r="${x.r}"><span class="rk">${x.r}</span><span class="sm"><b>${esc(x.en)}</b><em>${at.h ? 'Absent ' + at.a + ' of ' + at.h + ' days' : 'No attendance yet'}</em>${pbar(at.pct)}</span><span class="sv">${at.pct == null ? '–' : fmt(at.pct) + '<small>%</small>'}</span></button>`;
+  return `<button class="link sr ${gcl(x.pct)}" type="button" data-r="${x.r}"><span class="rk ${x.rank <= 3 ? 'm' + x.rank : ''}">${x.rank || '–'}</span><span class="sm"><b>${esc(x.en)}</b><em>${x.pct == null ? 'No marks yet' : tests}${at.pct != null ? ' · Attendance ' + Math.round(at.pct) + '%' : ''}</em>${pbar(x.pct)}</span><span class="sv">${x.pct == null ? '–' : fmt(x.pct) + '<small>%</small>'}</span></button>`;
+}
+document.addEventListener('input', e => {
+  const i = e.target; if (!i.classList || !i.classList.contains('sin')) return;
+  const box = i.parentNode.nextElementSibling, q = i.value.trim().toLowerCase(); if (!box) return;
+  if (!q){ box.hidden = true; box.innerHTML = ''; return; }
+  const P = classProgress(vcls), m = P.list.filter(x => x.en.toLowerCase().includes(q) || String(x.r) === q).sort((a, b) => a.r - b.r).slice(0, 12);
+  box.hidden = false; box.innerHTML = m.length ? m.map(x => stuRow(x, P, vmode)).join('') : '<p class="hint">No student found.</p>';
+});
 function renderProg(){
-  const P = classProgress(vcls), R = report(vcls, istToday().slice(0,7)), all = P.gs;
+  const P = classProgress(vcls), all = P.gs;
   if (!all.length){ $('vw_prog').innerHTML = `<p class="hint">No tests have been added for Class ${vcls} yet. Test marks are added by the admin.</p>`; return; }
   const atts = P.list.map(x => x.att.pct).filter(p => p != null), attAvg = atts.length ? atts.reduce((a, b) => a + b, 0) / atts.length : null;
-  let h = `<div class="stats"><div class="stat"><b>${all.length}</b><span>Tests held</span></div><div class="stat"><b>${fmt(P.avg)}${P.avg == null ? '' : '%'}</b><span>Class average (all tests)</span></div><div class="stat"><b>${P.ranked.length}</b><span>Students with marks</span></div><div class="stat"><b>${attAvg == null ? '–' : fmt(attAvg) + '%'}</b><span>Class attendance (overall)</span></div></div>`;
-  h += `<p class="label" style="margin:6px 0 0">Test-wise result</p><div class="tw"><table class="dt tt"><thead><tr><th class="l">Test</th><th>Appeared</th><th>Avg %</th><th>High %</th><th>Low %</th></tr></thead><tbody>${P.gstat.map(x => `<tr><td class="l">${esc(x.g.name)}<br><span class="hint">${dshort(x.g.date)}</span></td><td>${x.n}</td><td><b>${fmt(x.avg)}</b></td><td>${fmt(x.hi)}</td><td>${fmt(x.lo)}</td></tr>`).join('')}</tbody></table></div>`;
+  const topP = P.ranked.length ? P.ranked[0].pct : null;
+  let h = searchBox(`Search a student in Class ${vcls}`);
+  h += hero({kick: 'Academic progress', title: `Class ${vcls}`, sub: `${all.length} test${all.length > 1 ? 's' : ''} &middot; ${P.ranked.length} students`, p: P.avg, pl: 'Class avg',
+    stats: [[all.length, 'Tests held'], [P.ranked.length, 'Students'], [topP == null ? '–' : fmt(topP) + '%', 'Highest'], [attAvg == null ? '–' : fmt(attAvg) + '%', 'Attendance']]});
+  // test-wise
+  h += `<div class="cardx"><div class="chd"><h3>Test-wise result</h3><span>class average</span></div>${[...P.gstat].reverse().map(x => `<div class="tc ${gcl(x.avg)}"><div class="th"><div><b>${esc(x.g.name)}</b><span>${dshort(x.g.date)} &middot; ${x.n} appeared</span></div><div class="tv">${x.avg == null ? '–' : fmt(x.avg) + '<small>%</small>'}</div></div>${pbar(x.avg)}<div class="tm"><span>Highest <b>${pc(x.hi)}</b></span><span>Lowest <b>${pc(x.lo)}</b></span></div></div>`).join('')}</div>`;
+  // subject-wise
   const subs = [...new Set(all.flatMap(g => g.tests.map(t => t.subj)))].sort(subSort);
-  h += `<p class="label" style="margin:6px 0 0">Subject-wise class average (%)</p><div class="tw"><table class="dt"><thead><tr><th>Subject</th>${all.map(g => `<th>${esc(g.name)}</th>`).join('')}</tr></thead><tbody>${subs.map(sb => `<tr><td>${esc(sb)}</td>${P.gstat.map(x => { const f = x.subs.find(y => y.t.subj === sb); return `<td>${f ? fmt(f.st.avgPct) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  h += `<div class="cardx"><div class="chd"><h3>Subject-wise average</h3><span>% by test</span></div>${subs.map(sb => `<div class="sg"><b>${esc(sb)}</b>${P.gstat.map(x => { const f = x.subs.find(y => y.t.subj === sb), v = f ? f.st.avgPct : null; return `<div class="sgr ${gcl(v)}"><em>${esc(x.g.name)}</em>${pbar(v)}<b>${v == null ? '–' : fmt(v)}</b></div>`; }).join('')}</div>`).join('')}</div>`;
+  // distribution
   const cnt = BANDS.map(([a, b]) => P.ranked.filter(x => x.pct >= a && x.pct < b).length), mxc = Math.max(1, ...cnt);
-  h += `<p class="label" style="margin:6px 0 0">Students by overall percentage</p><div style="display:flex;flex-direction:column;gap:6px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div>`;
-  const nm = x => `<li><span><button class="link" type="button" data-r="${x.r}">${esc(x.en)}</button></span><b>${fmt(x.pct)}%</b></li>`;
-  h += `<div class="two"><div><p class="label" style="margin:6px 0 4px">Top 5</p><ul class="names tl">${P.ranked.slice(0, 5).map(nm).join('')}</ul></div><div><p class="label" style="margin:6px 0 4px">Needs more support (lowest 5)</p><ul class="names tl">${[...P.ranked].reverse().slice(0, 5).map(nm).join('')}</ul></div></div>`;
+  h += `<div class="cardx"><div class="chd"><h3>Students by percentage</h3><span>overall</span></div><div style="display:flex;flex-direction:column;gap:7px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2].replace('and above', '% and above').replace(/^(\d+ and)/,'$1')}${b[2].includes('above') ? '' : '%'}</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div></div>`;
+  // top / support
+  h += `<div class="two2"><div class="cardx"><div class="chd"><h3>Top 5</h3><span>overall</span></div><div class="slist">${P.ranked.slice(0, 5).map(x => stuRow(x, P, 'prog')).join('')}</div></div><div class="cardx"><div class="chd"><h3>Needs more support</h3><span>lowest 5</span></div><div class="slist">${[...P.ranked].reverse().slice(0, 5).map(x => stuRow(x, P, 'prog')).join('')}</div></div></div>`;
+  // all students
   const sorted = [...P.ranked, ...P.list.filter(x => x.pct == null)];
-  h += `<p class="label" style="margin:6px 0 0">All students (tap a name for the full record)</p><input class="srch" type="search" placeholder="Search student name" aria-label="Search student"><div class="tw"><table class="dt tt"><thead><tr><th class="l">Rank</th><th class="l">Student</th>${all.map(g => `<th>${esc(g.name)} %</th>`).join('')}<th>Overall %</th><th>Attend. %</th></tr></thead><tbody>${sorted.map(x => `<tr><td class="l">${x.rank || ''}</td><td class="l"><button class="link" type="button" data-r="${x.r}">${esc(x.en)}</button></td>${x.per.map(p => `<td>${fmt(p.pct)}</td>`).join('')}<td><b>${fmt(x.pct)}</b></td><td${x.att.pct != null && x.att.pct < 75 ? ' class="lowp"' : ''}>${fmt(x.att.pct)}</td></tr>`).join('')}</tbody></table></div><p class="hint">Percentages are out of the subjects the student appeared in. Attendance below 75% is shown in red.</p>`;
+  h += `<div class="cardx"><div class="chd"><h3>All students</h3><span>${sorted.length} &middot; tap for full record</span></div><div class="slist">${sorted.map(x => stuRow(x, P, 'prog')).join('')}</div><p class="hint" style="margin:10px 0 0">Percentages are out of the subjects the student appeared in. AB = absent.</p></div>`;
   $('vw_prog').innerHTML = h;
 }
 $('vw_prog').addEventListener('click', e => {
@@ -1319,8 +1390,9 @@ function renderAttOverview(){
     return `<tr><td class="l">Class ${c}</td><td>${act.length}</td><td>${act.length - ab.length}</td><td>${ab.length}</td><td><b>${act.length ? fmt((act.length - ab.length) / act.length * 100) : '–'}</b></td><td>${mo}</td></tr>`;
   }).join('');
   const tot = done ? `<tr class="totr"><td class="l">All classes</td><td>${tS}</td><td>${tS - tA}</td><td>${tA}</td><td>${fmt((tS - tA) / tS * 100)}</td><td></td></tr>` : '';
-  $('vw_prog').innerHTML = `<p class="label" style="margin:0">All classes on a day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>
-    <div class="stats"><div class="stat"><b>${done ? fmt((tS - tA) / tS * 100) + '%' : '–'}</b><span>School attendance</span></div><div class="stat"><b>${tA}</b><span>Absent students</span></div><div class="stat"><b>${done} <small>of ${CLASSES.length}</small></b><span>Classes taken</span></div><div class="stat"><b>${streak.length}</b><span>Absent 3+ days in a row</span></div></div>
+  $('vw_prog').innerHTML = hero({kick: 'Attendance &middot; whole school', title: 'All classes', sub: dshort(day), p: done ? (tS - tA) / tS * 100 : null, pl: 'Today',
+      stats: [[tA, 'Absent'], [done + '/' + CLASSES.length, 'Classes taken'], [streak.length, '3+ days absent']]}) +
+    `<div class="cardx"><div class="chd"><h3>Pick a day</h3><span>all classes</span></div><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div></div>
     <div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th><th>Students</th><th>Present</th><th>Absent</th><th>Day %</th><th>Month %</th></tr></thead><tbody>${trs}${tot}</tbody></table></div>
     ${absList.length ? `<p class="label" style="margin:10px 0 0">Absent students</p>` + absList.map(a => `<p class="agrp"><b>Class ${a.c} (${a.names.length})</b><br>${a.names.map(esc).join(', ')}</p>`).join('') : ''}
     ${streak.length ? `<p class="label" style="margin:10px 0 0">Absent 3 or more days in a row</p><ul class="names">${streak.map(x => `<li><span>${esc(x.en)} <span class="hint">Class ${x.c}</span> <span class="streak">${x.k} days</span></span></li>`).join('')}</ul>` : ''}
@@ -1338,7 +1410,8 @@ function renderProgOverview(){
   const names = [...new Set(P.flatMap(x => x.p.gs.map(g => g.name)))];
   const subs = [...new Set(P.flatMap(x => x.p.gs.flatMap(g => g.tests.map(t => t.subj))))].sort(subSort);
   const cmp = names.map(n => `<p class="label" style="margin:10px 0 0">${esc(n)}: class average by subject (%)</p><div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th>${subs.map(s => `<th>${esc(s)}</th>`).join('')}<th>All</th></tr></thead><tbody>${P.map(({c, p}) => { const i = p.gs.findIndex(g => g.name === n); if (i < 0) return `<tr><td class="l">Class ${c}</td>${subs.map(() => '<td>–</td>').join('')}<td>–</td></tr>`; return `<tr><td class="l">Class ${c}</td>${subs.map(s => { const f = p.gstat[i].subs.find(y => y.t.subj === s); return `<td>${f ? fmt(f.st.avgPct) : '–'}</td>`; }).join('')}<td><b>${fmt(p.gstat[i].avg)}</b></td></tr>`; }).join('')}</tbody></table></div>`).join('');
-  $('vw_prog').innerHTML = `<div class="stats"><div class="stat"><b>${nStu}</b><span>Students with marks</span></div><div class="stat"><b>${names.length}</b><span>Tests held</span></div></div>
+  const allP = P.flatMap(x => x.p.ranked.map(y => y.pct)), sAvg = allP.length ? allP.reduce((a, b) => a + b, 0) / allP.length : null;
+  $('vw_prog').innerHTML = hero({kick: 'Academic progress &middot; whole school', title: 'All classes', sub: `${CLASSES.length} classes`, p: sAvg, pl: 'School avg', stats: [[nStu, 'Students'], [names.length, 'Tests held'], [lows.length, 'Below 40%']]}) + `
     <p class="label" style="margin:10px 0 0">All classes</p><div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th><th>Students</th><th>Tests</th><th>Avg %</th><th>Latest %</th></tr></thead><tbody>${trs}</tbody></table></div>
     <p class="label" style="margin:10px 0 0">Class toppers (overall)</p><ul class="names tl">${P.filter(x => x.p.ranked.length).map(({c, p}) => `<li><span>${esc(p.ranked[0].en)} <span class="hint">Class ${c}</span></span><b>${fmt(p.ranked[0].pct)}%</b></li>`).join('')}</ul>
     ${cmp}
@@ -1669,7 +1742,7 @@ function renderTestsView(){
   $('vw_tests').innerHTML = `<div class="chips" id="vwTest">${names.map(n => `<button class="chip" type="button" data-t="${esc(n)}" aria-pressed="${n === vtest}">${esc(n)}</button>`).join('')}</div>
     <div class="row"><button class="btn" id="vwPdf" type="button">Download ${esc(vtest)} result sheet (PDF)</button></div><p class="toast" id="toastV" role="status"></p>
     <p class="sumline">${esc(vtest)} &middot; ${dates} &middot; Appeared ${ranked.length} &middot; Class average <b>${fmt(avg)}${avg == null ? '' : '%'}</b> &middot; Highest ${ranked.length ? fmt(ranked[0].pct) + '%' : '–'} &middot; Lowest ${ranked.length ? fmt(ranked[ranked.length - 1].pct) + '%' : '–'}</p>
-    <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2]}%</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div>
+    <p class="label" style="margin:0 0 6px">Students by percentage</p><div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2].replace('and above', '% and above').replace(/^(\d+ and)/,'$1')}${b[2].includes('above') ? '' : '%'}</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div>
     <input class="srch" type="search" placeholder="Search student name" aria-label="Search student"><div class="tw"><table class="dt tt"><thead><tr><th class="l">Rank</th><th class="l">Student</th>${grp.map(t => `<th>${esc(t.subj)}<br><span class="hint">/ ${t.total}</span></th>`).join('')}<th>Total</th><th>%</th></tr></thead><tbody>${sorted.map(x => `<tr><td class="l">${x.rank || ''}</td><td class="l">${esc(x.en)}</td>${x.cells.map(c => `<td>${c}</td>`).join('')}<td>${x.any ? x.got : '–'}</td><td>${fmt(x.pct)}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">A = absent. Percentage is out of the subjects the student appeared in.</p>`;
 }
@@ -1711,10 +1784,13 @@ function renderAttView(){
       R.list.map(s => `<tr><td class="nm"><button class="link" type="button" data-r="${s.r}">${esc(s.en)}</button></td><td class="tot">${s.h ? s.a : '–'}</td><td class="tot${s.pct != null && s.pct < 75 ? ' lowp' : ''}">${fmt(s.pct)}</td>${cols.map(i => { const c = s.cells[i]; return `<td class="${c === 'A' ? 'a' : c === 'P' ? 'p' : c === 'H' ? 'h' : R.days[i].dow === 0 ? 'sun' : ''}">${c === 'P' ? '·' : c}</td>`; }).join('')}</tr>`).join('') +
       `</tbody><tfoot><tr><td class="nm">Absent each day</td><td></td><td></td>${cols.map(i => `<td>${R.dayAbs[i]}</td>`).join('')}</tr></tfoot></table></div><p class="hint">A = absent, dot = present, H = holiday, blank = not taken. Swipe the table left or right to see all days. Tap a name for the full record.</p>`;
   }
-  $('vw_att').innerHTML = `<p class="label" style="margin:0">Day</p><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}${stH}
-    <p class="label" style="margin:14px 0 0">Whole month</p>
-    <div class="shift"><button class="btn" id="vwPrev" type="button" aria-label="Previous month">&lsaquo;</button><input id="vwMonth" type="month" value="${ym}" aria-label="Month"><button class="btn" id="vwNext" type="button" aria-label="Next month"${ym >= today.slice(0,7) ? ' disabled' : ''}>&rsaquo;</button></div>
-    <div class="stats"><div class="stat"><b>${R.avg == null ? '–' : fmt(R.avg) + '%'}</b><span>Class attendance</span></div><div class="stat"><b>${R.held}</b><span>Days held</span></div><div class="stat"><b>${R.list.length}</b><span>Students</span></div><div class="stat"><b>${low}</b><span>Below 75%</span></div></div>${reg}`;
+  const shiftH = `<div class="shift"><button class="btn" id="vwPrev" type="button" aria-label="Previous month">&lsaquo;</button><input id="vwMonth" type="month" value="${ym}" aria-label="Month"><button class="btn" id="vwNext" type="button" aria-label="Next month"${ym >= today.slice(0,7) ? ' disabled' : ''}>&rsaquo;</button></div>`;
+  $('vw_att').innerHTML = searchBox(`Search a student in Class ${vcls}`) +
+    hero({kick: 'Attendance &middot; ' + MONTHS[R.m - 1] + ' ' + R.y, title: `Class ${vcls}`, sub: `${R.held} day${R.held === 1 ? '' : 's'} held this month`, p: R.avg, pl: 'This month',
+      stats: [[R.held, 'Days held'], [R.list.length, 'Students'], [low, 'Below 75%']], extra: shiftH}) +
+    `<div class="cardx"><div class="chd"><h3>One day</h3><span>pick a date</span></div><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}</div>
+    <div class="cardx">${stH.replace(/<p class="label"[^>]*>/, '<div class="chd"><h3>').replace('</p>', '</h3></div>')}</div>
+    <div class="cardx"><div class="chd"><h3>Whole month register</h3><span>${MONTHS[R.m - 1]} ${R.y}</span></div>${reg}</div>`;
 }
 // ---- one student's whole attendance record
 function renderAttProfile(row){
@@ -1722,8 +1798,7 @@ function renderAttProfile(row){
   const held = ds.length, ab = ds.filter(A).length, pr = held - ab;
   let best = 0, run = 0; ds.forEach(d => { if (A(d)){ run++; best = Math.max(best, run); } else run = 0; });
   const now = streakNow(c, row), months = [...new Set(ds.map(d => d.slice(0,7)))].sort().reverse();
-  let h = `<div class="top"><div class="ttl"><b>${esc(row[1])}</b><span>Class ${c} &middot; attendance record</span></div></div>
-   <div class="stats"><div class="stat"><b>${held ? fmt(pr / held * 100) + '%' : '–'}</b><span>Attendance</span></div><div class="stat"><b>${held}</b><span>Days held</span></div><div class="stat"><b>${pr}</b><span>Days present</span></div><div class="stat"><b>${ab}</b><span>Days absent</span></div></div>
+  let h = hero({kick: `Class ${c} &middot; Roll ${row[0]} &middot; attendance`, title: esc(row[1]), sub: 'Full attendance record', p: held ? pr / held * 100 : null, pl: 'Attendance', stats: [[held, 'Days held'], [pr, 'Present'], [ab, 'Absent']]}) + `
    <p class="hint">Current streak absent: <b>${now} day${now === 1 ? '' : 's'}</b> &middot; Longest streak absent: <b>${best} day${best === 1 ? '' : 's'}</b></p>`;
   if (!held) h += '<p class="hint">No attendance recorded yet.</p>';
   else {
@@ -1749,8 +1824,7 @@ function renderProfile(){
   if (vmode === 'att') return renderAttProfile(row);
   const P = classProgress(vcls), me = P.list.find(x => x.r === vstu), at = me.att;
   const written = me.per.filter(p => p.any).length;
-  let h = `<div class="top"><div class="ttl"><b>${esc(row[1])}</b><span>Class ${vcls}</span></div></div>
-   <div class="stats"><div class="stat"><b>${fmt(me.pct)}${me.pct == null ? '' : '%'}</b><span>Overall percentage</span></div><div class="stat"><b>${me.rank ? me.rank + ' <small>of ' + P.ranked.length + '</small>' : '–'}</b><span>Class rank</span></div><div class="stat"><b>${at.pct == null ? '–' : fmt(at.pct) + '%'}</b><span>Attendance (${at.h} days)</span></div><div class="stat"><b>${at.a}</b><span>Days absent</span></div></div>`;
+  let h = hero({kick: `Class ${vcls} &middot; Roll ${row[0]}`, title: esc(row[1]), sub: 'Progress record', p: me.pct, pl: 'Overall', stats: [[me.rank ? me.rank + ' <small style="font-size:.7rem;font-weight:600">of ' + P.ranked.length + '</small>' : '\u2013', 'Class rank'], [at.pct == null ? '\u2013' : fmt(at.pct) + '%', 'Attendance'], [at.a, 'Days absent']]});
   if (!P.gs.length) h += `<p class="hint">No tests yet.</p>`;
   [...P.gs].reverse().forEach((g, ri) => {
     const i = P.gs.length - 1 - ri, sc = me.per[i], gs = P.gstat[i];
@@ -1917,7 +1991,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 59;
+const APP_V = 60;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
