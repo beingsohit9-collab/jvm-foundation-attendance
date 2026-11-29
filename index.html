@@ -279,6 +279,16 @@ html:has(body.home){background:#ffffff}
 .sr .sm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.sr .sm b{font-weight:700;font-size:.95rem;overflow-wrap:anywhere;line-height:1.2}.sr .sm em{font-style:normal;font-size:.74rem;color:var(--muted);line-height:1.25}
 .sr .sv{flex:none;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--gc)}.sr .sv small{font-size:.7rem}
 .slist{display:flex;flex-direction:column;gap:7px}
+.hero.day{background:linear-gradient(135deg,#0a3a47 0%,#0f6b6e 55%,#1a9a8a 100%);box-shadow:0 10px 26px -10px rgba(15,107,110,.55)}
+.hero.day .ring>div{background:#0c5560}
+.hero .shift.dsel{gap:6px}.hero .shift.dsel .btn{padding:10px 14px}
+.ca{border:1px solid var(--line);border-radius:16px;padding:12px;margin:0 0 12px;background:linear-gradient(180deg,#fff,#f7f9fe)}.ca:last-child{margin-bottom:0}
+.ca .cah{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.ca .cah b{font-size:1.1rem;color:var(--blue)}.ca .cah span{display:block;font-size:.76rem;color:var(--muted)}
+.ca .cav{font-size:1.6rem;font-weight:800;color:var(--gc);font-variant-numeric:tabular-nums}.ca .cav small{font-size:.8rem}
+.ca h4{margin:12px 0 6px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.ca .trow{display:grid;grid-template-columns:6.6em 1fr 3em;gap:8px;align-items:center;font-size:.82rem;margin:4px 0}.ca .trow em{font-style:normal;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ca .trow b{text-align:right;font-variant-numeric:tabular-nums}
+.ca .mini{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 0}.ca .mini span{font-size:.72rem;background:#eef2fb;border-radius:99px;padding:2px 9px;color:var(--muted)}.ca .mini b{color:var(--fg)}
+.ca .go{width:100%;margin-top:10px}
 .two2{display:grid;grid-template-columns:1fr;gap:0}
 .stat{border-radius:14px;background:linear-gradient(180deg,#fff,#f4f7fd);box-shadow:0 6px 16px -14px rgba(12,52,114,.5)}.cardx .dates{margin-bottom:10px}.cardx .stats{margin-bottom:8px}
 @media(min-width:560px){.two2{grid-template-columns:1fr 1fr;gap:12px}}
@@ -363,7 +373,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 60 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 2.0.0 &middot; Updated 29 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -1362,13 +1372,15 @@ function renderProg(){
   const cnt = BANDS.map(([a, b]) => P.ranked.filter(x => x.pct >= a && x.pct < b).length), mxc = Math.max(1, ...cnt);
   h += `<div class="cardx"><div class="chd"><h3>Students by percentage</h3><span>overall</span></div><div style="display:flex;flex-direction:column;gap:7px">${BANDS.map((b, i) => `<div class="brow"><span>${b[2].replace('and above', '% and above').replace(/^(\d+ and)/,'$1')}${b[2].includes('above') ? '' : '%'}</span><div class="pbar"><i class="b${i}" style="width:${cnt[i] / mxc * 100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}</div></div>`;
   // top / support
-  h += `<div class="two2"><div class="cardx"><div class="chd"><h3>Top 5</h3><span>overall</span></div><div class="slist">${P.ranked.slice(0, 5).map(x => stuRow(x, P, 'prog')).join('')}</div></div><div class="cardx"><div class="chd"><h3>Needs more support</h3><span>lowest 5</span></div><div class="slist">${[...P.ranked].reverse().slice(0, 5).map(x => stuRow(x, P, 'prog')).join('')}</div></div></div>`;
+  h += `<div class="cardx"><div class="chd"><h3>Top 5</h3><span>overall</span></div><div class="slist">${P.ranked.slice(0, 5).map(x => stuRow(x, P, 'prog')).join('')}</div></div>
+    <div class="cardx"><div class="chd"><h3>Needs support</h3><span>below 50% &middot; ${P.ranked.filter(x => x.pct < 50).length} student${P.ranked.filter(x => x.pct < 50).length === 1 ? '' : 's'}</span></div>${P.ranked.some(x => x.pct < 50) ? `<div class="slist">${[...P.ranked].reverse().filter(x => x.pct < 50).map(x => stuRow(x, P, 'prog')).join('')}</div>` : '<p class="hint" style="margin:0">Nobody is below 50%. Well done!</p>'}</div>`;
   // all students
   const sorted = [...P.ranked, ...P.list.filter(x => x.pct == null)];
   h += `<div class="cardx"><div class="chd"><h3>All students</h3><span>${sorted.length} &middot; tap for full record</span></div><div class="slist">${sorted.map(x => stuRow(x, P, 'prog')).join('')}</div><p class="hint" style="margin:10px 0 0">Percentages are out of the subjects the student appeared in. AB = absent.</p></div>`;
   $('vw_prog').innerHTML = h;
 }
 $('vw_prog').addEventListener('click', e => {
+  const oc = e.target.closest('.opencls'); if (oc){ vcls = +oc.dataset.c; vstu = null; vseg = 'prog'; vsubj = 'all'; renderView(); window.scrollTo(0, 0); return; }
   const sb = e.target.closest('#vwSubj .chip'); if (sb){ vsubj = sb.dataset.s; renderView(); return; }
   const b = e.target.closest('.link'); if (b){ vstu = +b.dataset.r; renderView(); window.scrollTo(0,0); }
 });
@@ -1377,24 +1389,24 @@ document.addEventListener('input', e => { const i = e.target.closest && e.target
 // ---------- head's overview: all classes at a glance ----------
 function renderAttOverview(){
   const today = istToday(), day = vday || today, ym = vmonth || day.slice(0,7), hol = !!rec[rk(day,'H')];
-  let tS = 0, tA = 0, done = 0; const absList = [], streak = [], lowList = [];
+  let tS = 0, tA = 0, done = 0, allN = 0; const absList = [], streak = [], lowList = [];
   const trs = CLASSES.map(c => {
-    const act = activeRows(c, day), sv = rec[rk(day,c)], R = report(c, ym);
+    const act = activeRows(c, day), sv = rec[rk(day,c)], R = report(c, ym); allN += act.length;
     const mo = R.avg == null ? '–' : fmt(R.avg);
     R.list.filter(x => x.pct != null && x.pct < 75).forEach(x => lowList.push({c, en: x.en, pct: x.pct}));
     if (day === today) act.forEach(x => { const k = runOf(c, x[0]); if (k >= 3 && (rec[rk(today,c)] || []).includes(x[0])) streak.push({c, en: x[1], k}); });
     if (hol) return `<tr><td class="l">Class ${c}</td><td>${act.length}</td><td colspan="3" class="mut">Holiday</td><td>${mo}</td></tr>`;
     if (!sv) return `<tr><td class="l">Class ${c}</td><td>${act.length}</td><td colspan="3" class="mut">Not taken</td><td>${mo}</td></tr>`;
     const ab = act.filter(x => sv.includes(x[0])); tS += act.length; tA += ab.length; done++;
-    if (ab.length) absList.push({c, names: ab.map(x => x[1])});
+    if (ab.length) absList.push({c, n: act.length, names: ab.map(x => x[1])});
     return `<tr><td class="l">Class ${c}</td><td>${act.length}</td><td>${act.length - ab.length}</td><td>${ab.length}</td><td><b>${act.length ? fmt((act.length - ab.length) / act.length * 100) : '–'}</b></td><td>${mo}</td></tr>`;
   }).join('');
   const tot = done ? `<tr class="totr"><td class="l">All classes</td><td>${tS}</td><td>${tS - tA}</td><td>${tA}</td><td>${fmt((tS - tA) / tS * 100)}</td><td></td></tr>` : '';
-  $('vw_prog').innerHTML = hero({kick: 'Attendance &middot; whole school', title: 'All classes', sub: dshort(day), p: done ? (tS - tA) / tS * 100 : null, pl: 'Today',
-      stats: [[tA, 'Absent'], [done + '/' + CLASSES.length, 'Classes taken'], [streak.length, '3+ days absent']]}) +
+  $('vw_prog').innerHTML = hero({kick: 'Attendance &middot; school', title: 'All classes', sub: done ? `${tA} absent out of ${tS} students &middot; ${dshort(day)}` : dshort(day) + ' &middot; attendance not taken yet', p: done ? (tS - tA) / tS * 100 : null, pl: 'Present',
+      stats: [[allN, 'Total students'], [tS - tA, 'Present'], [tA, 'Absent'], [done + '/' + CLASSES.length, 'Classes taken'], [streak.length, '3+ days absent']]}) +
     `<div class="cardx"><div class="chd"><h3>Pick a day</h3><span>all classes</span></div><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div></div>
     <div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th><th>Students</th><th>Present</th><th>Absent</th><th>Day %</th><th>Month %</th></tr></thead><tbody>${trs}${tot}</tbody></table></div>
-    ${absList.length ? `<p class="label" style="margin:10px 0 0">Absent students</p>` + absList.map(a => `<p class="agrp"><b>Class ${a.c} (${a.names.length})</b><br>${a.names.map(esc).join(', ')}</p>`).join('') : ''}
+    ${absList.length ? `<p class="label" style="margin:10px 0 0">Absent students</p>` + absList.map(a => `<p class="agrp"><b>Class ${a.c} (${a.names.length} of ${a.n})</b><br>${a.names.map(esc).join(', ')}</p>`).join('') : ''}
     ${streak.length ? `<p class="label" style="margin:10px 0 0">Absent 3 or more days in a row</p><ul class="names">${streak.map(x => `<li><span>${esc(x.en)} <span class="hint">Class ${x.c}</span> <span class="streak">${x.k} days</span></span></li>`).join('')}</ul>` : ''}
     <p class="label" style="margin:10px 0 0">Attendance below 75% this month</p>${lowList.length ? `<ul class="names tl">${lowList.sort((a, b) => a.pct - b.pct).map(x => `<li><span>${esc(x.en)} <span class="hint">Class ${x.c}</span></span><b class="lowp">${fmt(x.pct)}%</b></li>`).join('')}</ul>` : '<p class="hint">No student is below 75%.</p>'}
     <p class="hint">Choose a class above for its full day, month and student tables.</p>`;
@@ -1404,18 +1416,27 @@ function renderProgOverview(){
   const P = CLASSES.map(c => ({c, p: classProgress(c)}));
   const trs = P.map(({c, p}) => {
     const last = p.gstat.length ? p.gstat[p.gstat.length - 1] : null, top = p.ranked[0];
-    nStu += p.ranked.length; p.ranked.filter(x => x.pct < 40).forEach(x => lows.push({c, en: x.en, pct: x.pct}));
+    nStu += p.ranked.length; p.ranked.filter(x => x.pct < 50).forEach(x => lows.push({c, en: x.en, pct: x.pct}));
     return `<tr><td class="l">Class ${c}</td><td>${p.ranked.length}</td><td>${p.gs.length}</td><td><b>${fmt(p.avg)}</b></td><td>${last ? fmt(last.avg) : '–'}</td></tr>`;
   }).join('');
   const names = [...new Set(P.flatMap(x => x.p.gs.map(g => g.name)))];
   const subs = [...new Set(P.flatMap(x => x.p.gs.flatMap(g => g.tests.map(t => t.subj))))].sort(subSort);
   const cmp = names.map(n => `<p class="label" style="margin:10px 0 0">${esc(n)}: class average by subject (%)</p><div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th>${subs.map(s => `<th>${esc(s)}</th>`).join('')}<th>All</th></tr></thead><tbody>${P.map(({c, p}) => { const i = p.gs.findIndex(g => g.name === n); if (i < 0) return `<tr><td class="l">Class ${c}</td>${subs.map(() => '<td>–</td>').join('')}<td>–</td></tr>`; return `<tr><td class="l">Class ${c}</td>${subs.map(s => { const f = p.gstat[i].subs.find(y => y.t.subj === s); return `<td>${f ? fmt(f.st.avgPct) : '–'}</td>`; }).join('')}<td><b>${fmt(p.gstat[i].avg)}</b></td></tr>`; }).join('')}</tbody></table></div>`).join('');
   const allP = P.flatMap(x => x.p.ranked.map(y => y.pct)), sAvg = allP.length ? allP.reduce((a, b) => a + b, 0) / allP.length : null;
-  $('vw_prog').innerHTML = hero({kick: 'Academic progress &middot; whole school', title: 'All classes', sub: `${CLASSES.length} classes`, p: sAvg, pl: 'School avg', stats: [[nStu, 'Students'], [names.length, 'Tests held'], [lows.length, 'Below 40%']]}) + `
+  const analysis = P.map(({c, p}) => {
+    if (!p.gs.length) return `<div class="ca"><div class="cah"><div><b>Class ${c}</b><span>No tests yet</span></div></div></div>`;
+    const subsC = [...new Set(p.gs.flatMap(g => g.tests.map(t => t.subj)))].sort(subSort), top = p.ranked[0];
+    return `<div class="ca ${gcl(p.avg)}"><div class="cah"><div><b>Class ${c}</b><span>${p.ranked.length} students &middot; ${p.gs.length} test${p.gs.length > 1 ? 's' : ''}</span></div><div class="cav">${p.avg == null ? '–' : fmt(p.avg) + '<small>%</small>'}</div></div>${pbar(p.avg)}
+      <div class="mini">${top ? `<span>Topper <b>${esc(top.en)} ${fmt(top.pct)}%</b></span>` : ''}<span>Needs support (below 50%) <b>${p.ranked.filter(x => x.pct < 50).length}</b></span><span>80% and above <b>${p.ranked.filter(x => x.pct >= 80).length}</b></span></div>
+      <h4>Test-wise</h4>${p.gstat.map(x => `<div class="trow ${gcl(x.avg)}"><em>${esc(x.g.name)}</em>${pbar(x.avg)}<b>${x.avg == null ? '–' : fmt(x.avg)}</b></div><div class="mini" style="margin:0 0 6px"><span>${x.n} appeared</span><span>High <b>${pc(x.hi)}</b></span><span>Low <b>${pc(x.lo)}</b></span></div>`).join('')}
+      <h4>Subject-wise</h4>${subsC.map(sb => `<div style="margin:0 0 8px"><b style="font-size:.85rem">${esc(sb)}</b>${p.gstat.map(x => { const f = x.subs.find(y => y.t.subj === sb), v = f ? f.st.avgPct : null; return `<div class="trow ${gcl(v)}"><em>${esc(x.g.name)}</em>${pbar(v)}<b>${v == null ? '–' : fmt(v)}</b></div>`; }).join('')}</div>`).join('')}
+      <button class="btn go opencls" type="button" data-c="${c}">Open Class ${c} &rsaquo;</button></div>`;
+  }).join('');
+  $('vw_prog').innerHTML = hero({kick: 'Progress &middot; whole school', title: 'All classes', sub: `${CLASSES.length} classes`, p: sAvg, pl: 'School avg', stats: [[nStu, 'Students'], [names.length, 'Tests held'], [lows.length, 'Need support']]}) + `<div class="cardx"><div class="chd"><h3>Class-wise analysis</h3><span>overall &middot; test &middot; subject</span></div>${analysis}</div>`  + `
     <p class="label" style="margin:10px 0 0">All classes</p><div class="tw"><table class="dt tt"><thead><tr><th class="l">Class</th><th>Students</th><th>Tests</th><th>Avg %</th><th>Latest %</th></tr></thead><tbody>${trs}</tbody></table></div>
     <p class="label" style="margin:10px 0 0">Class toppers (overall)</p><ul class="names tl">${P.filter(x => x.p.ranked.length).map(({c, p}) => `<li><span>${esc(p.ranked[0].en)} <span class="hint">Class ${c}</span></span><b>${fmt(p.ranked[0].pct)}%</b></li>`).join('')}</ul>
     ${cmp}
-    <p class="label" style="margin:10px 0 0">Overall below 40% (needs support): ${lows.length}</p>${lows.length ? `<ul class="names tl">${lows.sort((a, b) => a.pct - b.pct).map(x => `<li><span>${esc(x.en)} <span class="hint">Class ${x.c}</span></span><b>${fmt(x.pct)}%</b></li>`).join('')}</ul>` : '<p class="hint">Nobody is below 40%.</p>'}
+    <p class="label" style="margin:10px 0 0">Needs support (overall below 50%): ${lows.length}</p>${lows.length ? `<ul class="names tl">${lows.sort((a, b) => a.pct - b.pct).map(x => `<li><span>${esc(x.en)} <span class="hint">Class ${x.c}</span></span><b>${fmt(x.pct)}%</b></li>`).join('')}</ul>` : '<p class="hint">Nobody is below 50%.</p>'}
     <p class="hint">Choose a class above for its summary, test details and student records.</p>`;
 }
 
@@ -1760,16 +1781,20 @@ function streakNow(c, row){     // consecutive recorded days absent, counted bac
 function renderAttView(){
   const today = istToday(), ym = vmonth || today.slice(0,7), day = vday || today, hol = !!rec[rk(day,'H')];
   const act = activeRows(vcls, day), sv = rec[rk(day,vcls)], tot = act.length;
-  const nmBtn = x => `<button class="link" type="button" data-r="${x[0]}">${esc(x[1])}</button>`;
-  // ---- 1. one day
-  let dayH;
-  if (hol) dayH = `<p class="hint">${dshort(day)} was a holiday.</p>`;
-  else if (!sv) dayH = `<div class="stats"><div class="stat"><b>${tot}</b><span>Total students</span></div></div><p class="hint">Attendance for ${dshort(day)} has not been taken yet.</p>`;
+  // ---- 1. one day (shown first, as its own hero)
+  const wd = DOW[new Date(day + 'T00:00:00').getDay()], isT = day === today;
+  const dayIn = `<div class="shift dsel"><button class="btn" id="vwDPrev" type="button" aria-label="Previous day">&lsaquo;</button><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"><button class="btn" id="vwDNext" type="button" aria-label="Next day"${day >= today ? ' disabled' : ''}>&rsaquo;</button></div>`;
+  const kick = (isT ? 'Today' : 'Day record') + ' &middot; ' + wd + ' ' + dshort(day);
+  let dayH, dayList = '';
+  if (hol) dayH = hero({kick, title: 'Holiday', sub: 'No class on this day', stats: [[tot, 'Total students']], extra: dayIn});
+  else if (!sv) dayH = hero({kick, title: 'Not taken yet', sub: 'Attendance has not been taken for this day', stats: [[tot, 'Total students']], extra: dayIn});
   else {
     const ab = act.filter(x => sv.includes(x[0])), pr = tot - ab.length;
-    dayH = `<div class="stats"><div class="stat"><b>${tot}</b><span>Total students</span></div><div class="stat"><b>${pr}</b><span>Present</span></div><div class="stat"><b>${ab.length}</b><span>Absent</span></div><div class="stat"><b>${tot ? fmt(pr / tot * 100) + '%' : '–'}</b><span>Attendance</span></div></div>` +
-      (ab.length ? `<p class="label" style="margin:6px 0 0">Absent students (${ab.length} of ${tot})</p><ul class="names">${ab.map(x => `<li><span>${nmBtn(x)}</span></li>`).join('')}</ul>` : `<p class="hint">Nobody was absent.</p>`);
+    dayH = hero({kick, title: `${ab.length} absent <span style="font-weight:600;font-size:1rem;opacity:.85">of ${tot}</span>`, sub: `${pr} present &middot; Class ${vcls}`, p: tot ? pr / tot * 100 : null, pl: 'Present', stats: [[tot, 'Total students'], [pr, 'Present'], [ab.length, 'Absent']], extra: dayIn});
+    dayList = `<div class="cardx"><div class="chd"><h3>Absent students</h3><span>${ab.length} of ${tot}</span></div>` + (ab.length ? `<div class="slist">${ab.map(x => `<button class="link sr gc1" type="button" data-r="${x[0]}"><span class="rk">${x[0]}</span><span class="sm"><b>${esc(x[1])}</b><em>Tap for full attendance record</em></span><span class="sv" style="font-size:.8rem">Absent</span></button>`).join('')}</div>` : `<p class="hint" style="margin:0">Nobody was absent. Full attendance!</p>`) + `</div>`;
   }
+  dayH = dayH.replace('class="hero"', 'class="hero day"');
+  const nmBtn = x => `<button class="link" type="button" data-r="${x[0]}">${esc(x[1])}</button>`;
   // ---- 2. absent 3+ days in a row
   const last = recDays(vcls).filter(d => d <= today).pop();
   const st = rows(vcls).filter(x => isActive(x, today)).map(x => ({x, k: streakNow(vcls, x)})).filter(o => o.k >= 3).sort((p, q) => q.k - p.k);
@@ -1785,11 +1810,11 @@ function renderAttView(){
       `</tbody><tfoot><tr><td class="nm">Absent each day</td><td></td><td></td>${cols.map(i => `<td>${R.dayAbs[i]}</td>`).join('')}</tr></tfoot></table></div><p class="hint">A = absent, dot = present, H = holiday, blank = not taken. Swipe the table left or right to see all days. Tap a name for the full record.</p>`;
   }
   const shiftH = `<div class="shift"><button class="btn" id="vwPrev" type="button" aria-label="Previous month">&lsaquo;</button><input id="vwMonth" type="month" value="${ym}" aria-label="Month"><button class="btn" id="vwNext" type="button" aria-label="Next month"${ym >= today.slice(0,7) ? ' disabled' : ''}>&rsaquo;</button></div>`;
-  $('vw_att').innerHTML = searchBox(`Search a student in Class ${vcls}`) +
-    hero({kick: 'Attendance &middot; ' + MONTHS[R.m - 1] + ' ' + R.y, title: `Class ${vcls}`, sub: `${R.held} day${R.held === 1 ? '' : 's'} held this month`, p: R.avg, pl: 'This month',
+  $('vw_att').innerHTML = searchBox(`Search a student in Class ${vcls}`) + dayH + dayList +
+    `<div style="height:14px"></div>` +
+    hero({kick: 'Whole month &middot; ' + MONTHS[R.m - 1] + ' ' + R.y, title: `Class ${vcls}`, sub: `${R.held} day${R.held === 1 ? '' : 's'} held this month`, p: R.avg, pl: 'This month',
       stats: [[R.held, 'Days held'], [R.list.length, 'Students'], [low, 'Below 75%']], extra: shiftH}) +
-    `<div class="cardx"><div class="chd"><h3>One day</h3><span>pick a date</span></div><div class="dates"><input id="vwDay" type="date" value="${day}" max="${today}" aria-label="Date"></div>${dayH}</div>
-    <div class="cardx">${stH.replace(/<p class="label"[^>]*>/, '<div class="chd"><h3>').replace('</p>', '</h3></div>')}</div>
+    `<div class="cardx">${stH.replace(/<p class="label"[^>]*>/, '<div class="chd"><h3>').replace('</p>', '</h3></div>')}</div>
     <div class="cardx"><div class="chd"><h3>Whole month register</h3><span>${MONTHS[R.m - 1]} ${R.y}</span></div>${reg}</div>`;
 }
 // ---- one student's whole attendance record
@@ -1811,6 +1836,8 @@ function renderAttProfile(row){
 }
 $('vw_att').addEventListener('click', e => {
   const l = e.target.closest('.link[data-r]'); if (l){ vstu = +l.dataset.r; renderView(); window.scrollTo(0, 0); return; }
+  if (e.target.closest('#vwDPrev')){ vday = addDays(vday || istToday(), -1); renderAttView(); return; }
+  if (e.target.closest('#vwDNext') && !e.target.closest('#vwDNext').disabled){ vday = addDays(vday || istToday(), 1); renderAttView(); return; }
   if (e.target.closest('#vwPrev')){ vmonth = shiftYM(vmonth || istToday().slice(0,7), -1); renderAttView(); }
   if (e.target.closest('#vwNext') && !e.target.closest('#vwNext').disabled){ vmonth = shiftYM(vmonth || istToday().slice(0,7), 1); renderAttView(); }
 });
@@ -1991,7 +2018,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 60;
+const APP_V = 62; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
