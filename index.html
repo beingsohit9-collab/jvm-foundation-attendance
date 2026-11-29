@@ -320,7 +320,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 57 &middot; Updated 28 Nov 2026</p>
+    <p class="ver" id="ver">App version 59 &middot; Updated 28 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -478,9 +478,17 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
         <div class="addbox">
           <div class="lbl">Result sheets and scorecards (PDF download)</div>
           <select id="prTest" class="srch selx" aria-label="Test"></select>
-          <div class="row"><button class="btn" id="prSheet" type="button">Result sheet (this class)</button><button class="btn" id="prSheetAll" type="button">Result sheets (all classes)</button><button class="btn" id="prCards" type="button">Scorecards (this class)</button></div>
+          <div class="row"><button class="btn" id="prSheet" type="button">Result sheet (this class)</button><button class="btn" id="prSheetAll" type="button">Result sheets (all classes)</button></div>
           <p class="hint" style="margin:0">Choose All tests or one test above. The PDF is saved to your Downloads. Result sheets are A4 landscape; scorecards are two per A4 page, ready to cut.</p>
           <p class="toast" id="toastPr" role="status"></p>
+        </div>
+        <div class="addbox">
+          <div class="lbl">Make scorecards (club tests)</div>
+          <p class="hint" style="margin:0">Tick the tests to club together, type the name for the scorecard, then download. Totals and percentage are worked out automatically from the marks.</p>
+          <div id="scTests" class="row" style="gap:8px 14px"></div>
+          <input id="scName" class="srch scn" type="text" placeholder="Scorecard name, e.g. First Term" maxlength="40" autocomplete="off">
+          <div class="row"><button class="btn primary" id="prCards" type="button">Scorecards (this class)</button></div>
+          <p class="toast" id="toastSc" role="status"></p>
         </div>
         <div class="addbox">
           <div class="lbl">Download results</div>
@@ -1293,7 +1301,7 @@ $('vw_prog').addEventListener('click', e => {
   const sb = e.target.closest('#vwSubj .chip'); if (sb){ vsubj = sb.dataset.s; renderView(); return; }
   const b = e.target.closest('.link'); if (b){ vstu = +b.dataset.r; renderView(); window.scrollTo(0,0); }
 });
-document.addEventListener('input', e => { const i = e.target.closest && e.target.closest(".srch"); if (i && i.tagName !== "INPUT") return; if (!i) return; const q = i.value.trim().toLowerCase(), t = i.nextElementSibling.querySelector('tbody'); t.querySelectorAll('tr').forEach(r => { r.hidden = q && !r.textContent.toLowerCase().includes(q); }); });
+document.addEventListener('input', e => { const i = e.target.closest && e.target.closest(".srch"); if (i && i.tagName !== "INPUT") return; if (!i || i.id === 'scName') return; const q = i.value.trim().toLowerCase(), t = i.nextElementSibling.querySelector('tbody'); t.querySelectorAll('tr').forEach(r => { r.hidden = q && !r.textContent.toLowerCase().includes(q); }); });
 
 // ---------- head's overview: all classes at a glance ----------
 function renderAttOverview(){
@@ -1365,7 +1373,13 @@ function fillPrint(){
   const names = tGroups(tcls).map(g => g.name).reverse();
   sel.innerHTML = '<option value="">All tests</option>' + names.map(n => `<option>${esc(n)}</option>`).join(''); if (names.includes(cur)) sel.value = cur;
 }
-const _renderTests = renderTests; renderTests = function(){ _renderTests.apply(this, arguments); fillPrint(); };
+function fillSc(){
+  const box = $('scTests'); if (!box) return; const old = [...box.querySelectorAll('input:checked')].map(i => i.value), first = !box.children.length;
+  const names = tGroups(tcls).map(g => g.name).reverse();
+  box.innerHTML = names.map(n => `<label style="display:flex;align-items:center;gap:6px;font-weight:600"><input type="checkbox" value="${esc(n)}" ${first || old.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="hint">No tests yet.</span>';
+  const nm = $('scName'); if (nm && !nm.dataset.t){ nm.dataset.t = 1; try { nm.value = localStorage.getItem('jvm-scname') || 'First Term'; } catch(e){ nm.value = 'First Term'; } }
+}
+const _renderTests = renderTests; renderTests = function(){ _renderTests.apply(this, arguments); fillPrint(); fillSc(); };
 function lhHtml(title, sub){
   return `<div class="lh"><img src="${$('logo').src}" alt=""><div><b>JVM CBSE &amp; FOUNDATION, MURUD</b><span>Rural Education Society &middot; Murud, Tq. &amp; Dist. Latur</span></div></div><h2>${title}</h2>${sub ? `<p class="sum">${sub}</p>` : ''}`;
 }
@@ -1400,7 +1414,12 @@ function cardHtml(c, x, P, only){
 }
 $('prSheet').addEventListener('click', () => pdfSheetFile([tcls], $('prTest').value, 'toastPr'));
 $('prSheetAll').addEventListener('click', () => pdfSheetFile(CLASSES, $('prTest').value, 'toastPr'));
-$('prCards').addEventListener('click', () => pdfCardsFile(tcls, $('prTest').value, 'toastPr'));
+$('prCards').addEventListener('click', () => {
+  const sel = [...$('scTests').querySelectorAll('input:checked')].map(i => i.value), nm = $('scName').value.trim();
+  if (!sel.length) return toast('toastSc', 'Tick at least one test.');
+  try { localStorage.setItem('jvm-scname', nm); localStorage.setItem('jvm-scsel', JSON.stringify(sel)); } catch(e){}
+  pdfCardsFile(tcls, sel, 'toastSc', 0, nm);
+});
 
 const MRSUB = {Maths:'गणित', Science:'विज्ञान', English:'इंग्रजी'};
 function marksMessage(c, r, only){
@@ -1421,8 +1440,12 @@ function marksMessage(c, r, only){
   return L.join('\n');
 }
 $('vw_stu').addEventListener('click', e => {
-  const sel = $('stuTest'), m = marksMessage(vcls, vstu, sel ? sel.value : '');
-  if (e.target.closest('#stuPdf')) pdfCardsFile(vcls, sel ? sel.value : '', 'stuToast', vstu);
+  const sel = $('stuTest'), club = sel && sel.value === '__club', m = marksMessage(vcls, vstu, sel && !club ? sel.value : '');
+  if (e.target.closest('#stuPdf')){
+    let nm = 'First Term', cs = null; try { nm = localStorage.getItem('jvm-scname') || 'First Term'; cs = JSON.parse(localStorage.getItem('jvm-scsel') || 'null'); } catch(_){}
+    if (club) pdfCardsFile(vcls, cs && cs.length ? cs : '', 'stuToast', vstu, nm);
+    else pdfCardsFile(vcls, sel ? sel.value : '', 'stuToast', vstu, sel && sel.value ? '' : nm);
+  }
   if (e.target.closest('#stuCopy')){ $('msg').value = m; copyText(m, $('msg'), 'stuToast', 'Message copied.'); }
   if (e.target.closest('#stuWa')){ window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank'); }
 });
@@ -1569,7 +1592,7 @@ function pdfSheetFile(classes, only, tid){
 const SUBFULL = {Maths: 'Mathematics'};
 function scorecard(doc, c, x, P, only, X, Y, titleText){
   const W = 525, H = 370, NAVY = [12, 52, 114], RED = [140, 20, 38], BLK = [0, 0, 0], HD = [230, 238, 248], TT = [250, 235, 238], FS = 12;
-  const idx = P.gs.map((g, i) => i).filter(i => !only || P.gs[i].name === only), gs = idx.map(i => P.gs[i]);
+  const idx = P.gs.map((g, i) => i).filter(i => !only || [].concat(only).includes(P.gs[i].name)), gs = idx.map(i => P.gs[i]);
   doc.wmark(X + 129, Y + 59, 267, 267, 'GS1');
   doc.rrect(X, Y, W, H, 11.3, NAVY, 1.5);
   const lg = doc.logo; if (lg) doc.image(X + 23, Y + 7.6, 105, 105 * lg.h / lg.w);
@@ -1607,17 +1630,18 @@ function scorecard(doc, c, x, P, only, X, Y, titleText){
   doc.text(X + 14.4, Y + 279, 'Percentage:', {font: 'F4', size: 14.4}); doc.text(X + 14.4 + 77, Y + 279, pct == null ? '-' : pct.toFixed(2) + ' %', {font: 'F4', size: 14.4, color: RED});
   doc.text(X + 14.4, Y + 322, "Parent’s Sign", {font: 'F4', size: FS}); doc.text(X, Y + 322, 'Administrative President', {font: 'F4', size: FS, align: 'r', w: 507.4});
 }
-function pdfCardsFile(c, only, tid, rollOnly){
+function pdfCardsFile(c, only, tid, rollOnly, ttl){
   const P = classProgress(c); if (!P.gs.length) return toast(tid, 'No marks for this class yet.');
-  const list = P.list.filter(x => (x.per.some(p => p.any) || x.att.h) && (!rollOnly || x.r === rollOnly)).sort((a, b) => a.r - b.r);
-  if (!list.length) return toast(tid, 'Nothing to print.');
-  const doc = new PDFW.Doc(), title = only ? only + ' Scorecard (2026-2027)' : 'First Term Scorecard (2026-2027)';
+  const sel = only ? [].concat(only) : null, inSel = i => !sel || sel.includes(P.gs[i].name);
+  const list = P.list.filter(x => (x.per.some((p, i) => p.any && inSel(i)) || (!sel && x.att.h)) && (!rollOnly || x.r === rollOnly)).sort((a, b) => a.r - b.r);
+  if (!list.length) return toast(tid, 'No marks found for the chosen tests in this class.');
+  const doc = new PDFW.Doc(), nm = (ttl || '').trim() || (sel && sel.length === 1 ? sel[0] : 'First Term'), title = (/scorecard\s*$/i.test(nm) ? nm : nm + ' Scorecard') + ' (2026-2027)';
   list.forEach((x, i) => {
     if (i % 2 === 0) doc.add(595, 842);
     const Y = i % 2 === 0 ? 12 : 454; scorecard(doc, c, x, P, only, 29.4, Y, title);
     if (i % 2 === 0 && i + 1 < list.length) { doc.dash(28.3, 425.5, 567, [128, 128, 128]); doc.rect(268, 418, 60, 14, [255, 255, 255], null); doc.text(0, 429, 'Cut Here', {font: 'F6', size: 10, color: [110, 110, 110], align: 'c', w: 595}); }
   });
-  saveBlob(rollOnly ? `Scorecard_${safeName((rows(c).find(z => z[0] === rollOnly) || [0, 'Student'])[1])}_Class_${c}.pdf` : `Scorecards_Class_${c}${only ? '_' + safeName(only) : ''}.pdf`, doc.blob(), tid);
+  saveBlob(rollOnly ? `Scorecard_${safeName((rows(c).find(z => z[0] === rollOnly) || [0, 'Student'])[1])}_Class_${c}.pdf` : `Scorecards_Class_${c}_${safeName(nm)}.pdf`, doc.blob(), tid);
 }
 let vtest = '';
 function renderTestsView(){
@@ -1734,7 +1758,7 @@ function renderProfile(){
     gr.forEach((x, k) => { if (x.per[i].pct !== lp){ rk = k + 1; lp = x.per[i].pct; } if (x.r === vstu) mine = rk; });
     h += `<p class="label" style="margin:8px 0 0">${esc(g.name)} &middot; ${dshort(g.date)}</p><div class="tw"><table class="dt"><thead><tr><th>Subject</th><th>Marks</th><th>%</th><th>Class avg %</th></tr></thead><tbody>${gs.subs.map(f => { const v = marksOf(f.t.id)[vstu]; return `<tr><td>${esc(f.t.subj)}</td><td>${typeof v === 'number' ? v + ' / ' + f.t.total : v === 'A' ? 'Absent' : '–'}</td><td>${typeof v === 'number' ? fmt(v / f.t.total * 100) : '–'}</td><td>${fmt(f.st.avgPct)}</td></tr>`; }).join('')}<tr class="totr"><td>Total</td><td>${sc.any ? sc.got + ' / ' + sc.mx : '–'}</td><td>${fmt(sc.pct)}</td><td>${fmt(gs.avg)}</td></tr></tbody></table></div><p class="hint">${mine ? 'Rank in this test: ' + mine + ' of ' + gr.length : 'Did not appear'}</p>`;
   });
-  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi) and report card</p><select id="stuTest" class="srch selx" aria-label="Test"><option value="">All tests</option>${[...P.gs].reverse().map(g => `<option>${esc(g.name)}</option>`).join('')}</select><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button><button class="btn" id="stuPdf" type="button">Scorecard (PDF)</button></div><p class="toast" id="stuToast" role="status"></p>`;
+  h += `<p class="label" style="margin:10px 0 0">Message for parents (Marathi) and report card</p><select id="stuTest" class="srch selx" aria-label="Test"><option value="">All tests</option><option value="__club">Clubbed tests (as set in Admin)</option>${[...P.gs].reverse().map(g => `<option>${esc(g.name)}</option>`).join('')}</select><div class="row"><button class="btn" id="stuCopy" type="button">Copy message</button><button class="btn" id="stuWa" type="button">WhatsApp</button><button class="btn" id="stuPdf" type="button">Scorecard (PDF)</button></div><p class="toast" id="stuToast" role="status"></p>`;
   $('vw_stu').innerHTML = h;
 }
 
@@ -1893,7 +1917,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 57;
+const APP_V = 59;
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
