@@ -373,7 +373,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.0.0 &middot; Updated 29 Nov 2026</p>
+    <p class="ver" id="ver">App version 2.0.3 &middot; Updated 30 Nov 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -428,6 +428,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
   <section aria-label="WhatsApp message" id="msgBox">
     <p class="label">WhatsApp message</p>
     <div class="opts"><label><input type="checkbox" id="optClass" checked> Mention the class in the message</label><label><input type="checkbox" id="optWarn" checked> Add a warning for 3 or more days absent in a row</label></div>
+    <p class="hint" id="warnInfo" style="margin:4px 0 0"></p>
     <textarea id="msg" aria-label="Generated message" spellcheck="false"></textarea>
     <p class="hint" id="edited" hidden>You edited the message by hand, so it will not change when you change the roll numbers. <a href="#" id="regen">Regenerate it</a></p>
   </section>
@@ -746,6 +747,7 @@ function message(){
   return `${where} खालील विद्यार्थी गैरहजर (Absent) आहेत:\n` + list.map((r,i)=>`${i+1}. ${nameOf(cls,r)}`).join('\n') + warn + `\nसंबंधित पालकांनी कृपया याची नोंद घ्यावी. धन्यवाद!`;
 }
 function renderMark(opts={}){
+  { const wi = $('warnInfo'); if (wi){ const n = Object.keys(rec).filter(k => k.endsWith('|' + cls) && k.split('|')[0] < date && !rec[rk(k.split('|')[0], 'H')]).length; wi.textContent = $('optWarn').checked ? (n ? `Warning is on. It checks ${n} earlier recorded day${n === 1 ? '' : 's'} of this class.` : 'Warning is on, but this phone has no earlier days of this class yet (pull down / wait for sync).') : 'Warning is off for this message.'; } }
   const list = [...absent].sort((a,b)=>a-b);
   $('date').value = date; $('dateText').textContent = dateLabel(date) + (date===istToday() ? ' (today)' : '');
   $('n').textContent = list.length;
@@ -915,7 +917,7 @@ function afterDelete(msg){
 armed($('delOne'), () => { delRec(rk(date,cls)); afterDelete(`Deleted: Class ${cls}, ${dateLabel(date)}.`); });
 armed($('delAll'), () => { CLASSES.forEach(c => delRec(rk(date,c))); afterDelete(`Deleted all classes for ${dateLabel(date)}.`); });
 $('optClass').addEventListener('change', () => { manual = false; renderMark(); });
-$('optWarn').addEventListener('change', () => { LS.set('jvm-att-warn2', $('optWarn').checked ? '1' : '0'); manual = false; renderMark(); });
+$('optWarn').addEventListener('change', () => { manual = false; renderMark(); });
 $('msg').addEventListener('input', () => { manual = true; renderMark(); });
 $('regen').addEventListener('click', e => { e.preventDefault(); manual = false; renderMark(); });
 $('wa').addEventListener('click', () => { ensureSaved(); $('wa').href = 'https://wa.me/?text=' + encodeURIComponent($('msg').value); });
@@ -2010,7 +2012,7 @@ window.addEventListener('error', e => { if (e && e.message) $('errBar').hidden =
 // start: today's date, an example absence list (not saved until you tap Save)
 buildTabs(); buildGrid();
 $('month').value = month;
-$('optWarn').checked = LS.get('jvm-att-warn2','1') !== '0';
+$('optWarn').checked = true;   // always on when the app opens (it used to be remembered per phone, so one untick hid the warning for good)
 { const lp = LS.get('jvm-att-low',''); if (lp) $('lowPct').value = lp; }
 const saved0 = rec[rk(date,cls)];
 if (saved0){ example = false; loadDay(); } else { example = false; }
@@ -2018,7 +2020,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 62; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 63; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
@@ -2030,7 +2032,7 @@ async function checkUpdate(force){
     const m = /const APP_V = (\d+);/.exec(await r.text());
     if (!m || +m[1] <= APP_V) return;
     const busy = screen === 'class' && absent.size > 0 && !sameSet(absent, rec[rk(date,cls)] || []);
-    if (busy) return;
+    if (busy){ setTimeout(() => checkUpdate(true), 20000); return; }
     let n = 0; try { n = +(sessionStorage.getItem('jvm-upd') || 0); } catch(e){}
     if (n >= 3) return;
     try { sessionStorage.setItem('jvm-upd', String(n + 1)); } catch(e){}
