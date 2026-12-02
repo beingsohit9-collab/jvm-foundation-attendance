@@ -373,7 +373,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.0.6 &middot; Updated 1 Dec 2026</p>
+    <p class="ver" id="ver">App version 2.0.8 &middot; Updated 2 Dec 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -427,7 +427,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
 
   <section aria-label="WhatsApp message" id="msgBox">
     <p class="label">WhatsApp message</p>
-    <div class="opts"><label><input type="checkbox" id="optClass" checked> Mention the class in the message</label><label><input type="checkbox" id="optWarn" checked> Add a warning for 3 or more days absent in a row</label></div>
+    <div class="opts"><label><input type="checkbox" id="optClass" checked> Mention the class in the message</label><input type="checkbox" id="optWarn" checked hidden disabled aria-hidden="true"></div>
     <p class="hint" id="warnInfo" style="margin:4px 0 0"></p>
     <textarea id="msg" aria-label="Generated message" spellcheck="false"></textarea>
     <p class="hint" id="edited" hidden>You edited the message by hand, so it will not change when you change the roll numbers. <a href="#" id="regen">Regenerate it</a></p>
@@ -748,7 +748,7 @@ function message(){
   return `${where} खालील विद्यार्थी गैरहजर (Absent) आहेत:\n` + list.map((r,i)=>`${i+1}. ${nameOf(cls,r)}`).join('\n') + warn + `\nसंबंधित पालकांनी कृपया याची नोंद घ्यावी. धन्यवाद!`;
 }
 function renderMark(opts={}){
-  { const wi = $('warnInfo'); if (wi){ const n = Object.keys(rec).filter(k => k.endsWith('|' + cls) && k.split('|')[0] < date && !rec[rk(k.split('|')[0], 'H')]).length; wi.textContent = $('optWarn').checked ? (n ? `Warning is on. It checks ${n} earlier recorded day${n === 1 ? '' : 's'} of this class.` : 'Warning is on, but this phone has no earlier days of this class yet (pull down / wait for sync).') : 'Warning is off for this message.'; } }
+  { const wi = $('warnInfo'); if (wi){ const n = Object.keys(rec).filter(k => k.endsWith('|' + cls) && k.split('|')[0] < date && !rec[rk(k.split('|')[0], 'H')]).length; wi.textContent = $('optWarn').checked ? (n ? `The 3+ days absent warning is always added to the message. It checks ${n} earlier recorded day${n === 1 ? '' : 's'} of this class.` : 'The 3+ days absent warning is always added, but this phone has no earlier days of this class yet (pull down / wait for sync).') : 'Warning is off for this message.'; } }
   const list = [...absent].sort((a,b)=>a-b);
   $('date').value = date; $('dateText').textContent = dateLabel(date) + (date===istToday() ? ' (today)' : '');
   $('n').textContent = list.length;
@@ -1996,6 +1996,9 @@ if (SYNC_URL) $('urlRow').hidden = true; else $('syncUrl').value = sync.url;
 if (SYNC_URL && SYNC_CODE) $('syncBox').hidden = true;
 if (sync.token) $('syncToken').placeholder = 'Saved on this device';
 setSync(sync.url && sync.token ? 'syncing' : 'off');
+if (!LS.get('jvm-att-seed2','')){   // one-time: Saad Allamin Shikalkar (Class 9, roll 9) left the foundation classes on 2 Dec 2026
+  try { if (gone['9-9'] === undefined) setKV('R', '9-9', '2026-12-02'); LS.set('jvm-att-seed2', '1'); } catch(e){}
+}
 if (sync.url && sync.token) doSync();
 setInterval(() => { if (document.visibilityState === 'visible') doSync(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') doSync(); });
@@ -2023,7 +2026,7 @@ window.addEventListener('error', e => { if (e && e.message) $('errBar').hidden =
 // start: today's date, an example absence list (not saved until you tap Save)
 buildTabs(); buildGrid();
 $('month').value = month;
-$('optWarn').checked = true;   // always on when the app opens (it used to be remembered per phone, so one untick hid the warning for good)
+$('optWarn').checked = true; $('optWarn').disabled = true;   // always on when the app opens (it used to be remembered per phone, so one untick hid the warning for good)
 { const lp = LS.get('jvm-att-low',''); if (lp) $('lowPct').value = lp; }
 const saved0 = rec[rk(date,cls)];
 if (saved0){ example = false; loadDay(); } else { example = false; }
@@ -2031,7 +2034,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 66; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 68; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
