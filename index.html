@@ -373,7 +373,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.0.8 &middot; Updated 2 Dec 2026</p>
+    <p class="ver" id="ver">App version 2.0.9 &middot; Updated 9 Dec 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -1999,6 +1999,9 @@ setSync(sync.url && sync.token ? 'syncing' : 'off');
 if (!LS.get('jvm-att-seed2','')){   // one-time: Saad Allamin Shikalkar (Class 9, roll 9) left the foundation classes on 2 Dec 2026
   try { if (gone['9-9'] === undefined) setKV('R', '9-9', '2026-12-02'); LS.set('jvm-att-seed2', '1'); } catch(e){}
 }
+if (!LS.get('jvm-att-seed3','')){   // one-time: Class 9 roll 1 (Unnati Vitthal Shitole) and roll 8 (Vaibhav Sudhakar Patil) left on 9 Dec 2026
+  try { ['9-1', '9-8'].forEach(k => { if (gone[k] === undefined) setKV('R', k, '2026-12-09'); }); LS.set('jvm-att-seed3', '1'); } catch(e){}
+}
 if (sync.url && sync.token) doSync();
 setInterval(() => { if (document.visibilityState === 'visible') doSync(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') doSync(); });
@@ -2034,7 +2037,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 68; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 69; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
