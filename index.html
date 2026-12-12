@@ -355,6 +355,36 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
 .pinbx input{font:inherit;font-size:1.6rem;letter-spacing:.5em;text-align:center;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);box-sizing:border-box}
 .pinbx .pe{color:#b3261e;min-height:1.2em;margin:8px 0;font-size:.9rem}
 .pinbx .btn{width:100%}
+.utb{display:block;width:100%;text-align:left;font:inherit;margin:10px 0 4px;padding:12px 14px;border-radius:12px;border:2px solid #c0392b;background:#fff4f2;color:#5a1a14;cursor:pointer;-webkit-appearance:none;appearance:none}
+.utb[hidden]{display:none}
+.utb .uth{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1rem}
+.utb .utn{background:#c0392b;color:#fff;border-radius:6px;padding:2px 7px;font-size:.72rem;letter-spacing:.06em;animation:utblink 1s steps(2,start) infinite}
+.utb .utd{margin-top:4px;font-size:.92rem}
+.utb .utx{margin-top:6px;font-size:.85rem;font-weight:600;color:#c0392b}
+.utb .utc{margin-left:auto;font-size:.82rem;font-weight:700;color:#c0392b;animation:utblink 1s steps(2,start) infinite}
+@keyframes utblink{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.utb .utn,.utb .utc{animation:none}}
+.utp{background:#fff;color:#1b2540;width:100%;border-radius:14px;padding:14px;box-sizing:border-box;border:1px solid #d8deec}
+.utp h2{margin:0 0 2px;font-size:1.25rem;color:#0c3472}
+.utp .uts{margin:0 0 12px;font-size:.92rem;color:#5a1a14;font-weight:600}
+.utp h3{margin:14px 0 6px;font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;color:#6b7694}
+.utp table{width:100%;border-collapse:collapse;font-size:.92rem}
+.utp th,.utp td{border:1px solid #d8deec;padding:7px 8px;text-align:left;vertical-align:top}
+.utp th{background:#eef2fb;color:#0c3472}
+.utp td.n{text-align:center;white-space:nowrap}
+.utp tr.tot td{font-weight:700;background:#f5f7fc}
+.utp .utnote{font-size:.85rem;margin:8px 0 0;color:#445}
+.utp .utclose{margin-top:16px;width:100%}
+body.home{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}
+html:has(body.home){padding-bottom:0!important}
+.home-logo{width:min(34vw,150px,15dvh)!important}
+.home .utb{margin:4px 0 0;padding:8px 12px;border-width:1.5px}
+.home .utb .uth{font-size:.95rem}.home .utb .utd{margin-top:2px;font-size:.84rem}.home .utb .utx{margin-top:2px;font-size:.78rem}
+.homemenu{margin:6px auto 0!important;gap:clamp(5px,1dvh,9px)!important}
+.mcard{padding:clamp(4px,.9dvh,8px) 12px!important}
+.mcard .mi{width:clamp(30px,5dvh,40px)!important;height:clamp(30px,5dvh,40px)!important;font-size:1.1rem!important}
+.credit{margin-top:2px!important;font-size:.72rem!important;line-height:1.35!important}
+@media (max-height:700px){.home .utb .utx{display:none}.mcard .mt small{display:none}}
 </style>
 
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -370,6 +400,7 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
   <p class="sub">Attendance &amp; Progress</p>
   <p class="syncline" id="todayLine" style="text-align:center"></p>
   <p class="syncline" id="syncLine"></p>
+  <button class="utb" id="utBox" type="button" hidden aria-expanded="false"><div class="uth"><span class="utn">NEW</span><span id="utName"></span><span class="utc" id="utCount"></span></div><div class="utd" id="utWhen"></div><div class="utx">Tap to see the full details &rsaquo;</div></button>
   <div class="homemenu">
     <button class="btn mcard primary" id="takeBtn" type="button"><span class="mi">&#9989;</span><span class="mt"><b>Take attendance</b><small>Mark absent, save, send</small></span><span class="mc">&rsaquo;</span></button>
     <button class="btn mcard " id="vatBtn" type="button"><span class="mi">&#128197;</span><span class="mt"><b>View attendance</b><small>Daily and monthly records</small></span><span class="mc">&rsaquo;</span></button>
@@ -380,13 +411,17 @@ body.home{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}.home{
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.1.0 &middot; Updated 11 Dec 2026</p>
+    <p class="ver" id="ver">App version 2.2.3 &middot; Updated 12 Dec 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
   <div class="top"><button class="btn" id="pkBack" type="button">&lsaquo; Home</button><div class="ttl"><b>Take attendance</b><span>Choose your class</span></div></div>
   <p class="pksum" id="pkSum"></p>
   <div class="tabs big" id="tabs"></div>
+</section>
+<section id="utScr" class="screen" hidden>
+  <div class="top"><button class="btn" id="utBack" type="button">&lsaquo; Home</button><div class="ttl"><b id="utTitle">Upcoming test</b><span>Details and syllabus</span></div></div>
+  <div class="utp" id="utPanel"></div>
 </section>
 <section id="classScr" class="screen" hidden>
   <div class="top"><button class="btn" id="clsBack" type="button">&lsaquo; Home</button><div class="ttl"><b id="clsTitle">Class</b><span>Attendance</span></div></div>
@@ -1042,9 +1077,10 @@ const ADMIN_HASH = (() => { const f = p => { let h1 = 0xdeadbeef, h2 = 0x41c6ce5
 function show(sc){
   try { $('todayLine').textContent = dateLabel(istToday()); } catch(e){}
   screen = sc;
-  $('home').hidden = sc !== 'home'; $('classScr').hidden = sc !== 'class'; $('adminScr').hidden = sc !== 'admin'; $('viewScr').hidden = sc !== 'view'; $('pickScr').hidden = sc !== 'pick';
+  $('home').hidden = sc !== 'home'; $('classScr').hidden = sc !== 'class'; $('adminScr').hidden = sc !== 'admin'; $('viewScr').hidden = sc !== 'view'; $('pickScr').hidden = sc !== 'pick'; $('utScr').hidden = sc !== 'ut';
   document.body.classList.toggle('home', sc === 'home');
   barState(); window.scrollTo(0, 0);
+  try { requestAnimationFrame(fitHome); } catch(e){}
 }
 function goHome(){
   try { flushMarks(); curTest = null; } catch(e){}
@@ -1076,10 +1112,61 @@ $('pinForm').addEventListener('submit', e => {
 });
 $('pinIn').addEventListener('input', () => { if ($('pinIn').value.length === 4) $('pinForm').requestSubmit ? $('pinForm').requestSubmit() : $('pinForm').dispatchEvent(new Event('submit',{cancelable:true})); });
 $('pinCancel').addEventListener('click', () => { $('pinBk').hidden = true; if (location.hash !== '#home') location.hash = '#home'; else goHome(); });
+
+// ---------- upcoming test banner (home page) ----------
+// To announce another test later, change this block only.
+const UPCOMING = {
+  name: 'Unit Test 2', date: '2026-12-17', time: '8:15 to 9:15 am', who: 'Foundation department',
+  format: ['50 questions in all, 2 marks each', 'Total 100 marks'],
+  subjects: [['Mathematics', 20, 40], ['Science', 20, 40], ['English', 10, 20]],
+  syllabus: [[5, 'Decimal', 'Adaptation in Animal'], [6, 'Perimeter & Area', 'Material Around Us'], [7, 'Large Numbers Around Us', 'Changes Around Us: Physical & Chemical'], [8, 'Fractions in Disguise', 'Atom, Molecules & Mole Concept'], [9, 'Circles', 'Gravitation']]
+};
+function renderUpcoming(){
+  try {
+    const box = $('utBox'), u = UPCOMING, t = istToday();
+    const dn = x => { const a = x.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]) / 864e5; };
+    const left = dn(u.date) - dn(t);
+    if (left < 0){ box.hidden = true; if (screen === 'ut') location.hash = '#home'; return; }
+    box.hidden = false;
+    $('utName').textContent = u.name + ' coming up';
+    $('utCount').textContent = left === 0 ? 'TODAY' : left === 1 ? 'TOMORROW' : 'in ' + left + ' days';
+    $('utWhen').textContent = dateLabel(u.date) + ' \u00b7 ' + u.time;
+  } catch(e){}
+}
+function openUpcoming(){
+  const u = UPCOMING;
+  const tm = u.subjects.reduce((a, x) => a + x[2], 0), tq = u.subjects.reduce((a, x) => a + x[1], 0);
+  $('utTitle').textContent = u.name;
+  $('utPanel').innerHTML = '<h2>' + esc(u.name) + '</h2><p class="uts">' + esc(dateLabel(u.date)) + ' \u00b7 ' + esc(u.time) + '<br>' + esc(u.who) + ', Classes ' + u.syllabus[0][0] + ' to ' + u.syllabus[u.syllabus.length-1][0] + '</p>'
+    + '<h3>Paper pattern (same for every class)</h3><table><tr><th>Subject</th><th class="n">Questions</th><th class="n">Marks</th></tr>'
+    + u.subjects.map(x => '<tr><td>' + esc(x[0]) + '</td><td class="n">' + x[1] + ' \u00d7 2</td><td class="n">' + x[2] + '</td></tr>').join('')
+    + '<tr class="tot"><td>Total</td><td class="n">' + tq + '</td><td class="n">' + tm + '</td></tr></table>'
+    + '<h3>Syllabus</h3><table><tr><th>Class</th><th>Mathematics</th><th>Science</th></tr>'
+    + u.syllabus.map(x => '<tr><td class="n">' + x[0] + '</td><td>' + esc(x[1]) + '</td><td>' + esc(x[2]) + '</td></tr>').join('') + '</table>'
+    + '<p class="utnote">English: ' + u.subjects[2][1] + ' questions, 2 marks each.</p>';
+  show('ut');
+}
+$('utBox').addEventListener('click', () => { location.hash = '#unittest'; });
+$('utBack').addEventListener('click', () => { location.hash = '#home'; });
+renderUpcoming(); setInterval(() => { renderUpcoming(); fitHome(); }, 3600000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderUpcoming(); });
+
+// keep the whole home page on one screen: shrink slightly only if it still does not fit
+function fitHome(){
+  try {
+    const h = $('home'); if (!h) return;
+    h.style.zoom = '';
+    if (screen !== 'home') return;
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over > 1){ const z = Math.max(0.7, (window.innerHeight - 2) / document.documentElement.scrollHeight); h.style.zoom = z.toFixed(3); }
+  } catch(e){}
+}
+window.addEventListener('resize', fitHome); window.addEventListener('orientationchange', () => setTimeout(fitHome, 200));
 function route(){
   const h = location.hash;
   if ((h === '#attendance' || /^#class\d$/.test(h)) && !pinUnlocked()){ goHome(); askPin(h); return; }
   if (/^#class\d$/.test(h) && CLASSES.includes(+h.slice(6))) openClass(+h.slice(6));
+  else if (h === '#unittest' && !$('utBox').hidden) openUpcoming();
   else if (h === '#admin') openAdmin();
   else if (h === '#progress') openView('prog');
   else if (h === '#viewattendance') openView('att');
@@ -2061,7 +2148,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 70; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 74; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
