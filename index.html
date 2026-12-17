@@ -433,7 +433,7 @@ html:has(body.home){padding-bottom:0!important}
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.3.2 &middot; Updated 17 Dec 2026</p>
+    <p class="ver" id="ver">App version 2.3.3 &middot; Updated 17 Dec 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -2179,6 +2179,9 @@ if (!LS.get('jvm-att-seed2','')){   // one-time: Saad Allamin Shikalkar (Class 9
 if (!LS.get('jvm-att-seed3','')){   // one-time: Class 9 roll 1 (Unnati Vitthal Shitole) and roll 8 (Vaibhav Sudhakar Patil) left on 9 Dec 2026
   try { ['9-1', '9-8'].forEach(k => { if (gone[k] === undefined) setKV('R', k, '2026-12-09'); }); LS.set('jvm-att-seed3', '1'); } catch(e){}
 }
+if (!LS.get('jvm-att-seed4','')){   // one-time: Class 7 roll 53 (Srishti Sagar Langre) and Class 8 roll 56 (Arav Amol Koli) left on 17 Dec 2026
+  try { ['7-53', '8-56'].forEach(k => { if (gone[k] === undefined) setKV('R', k, '2026-12-17'); }); LS.set('jvm-att-seed4', '1'); } catch(e){}
+}
 if (sync.url && sync.token) doSync();
 setInterval(() => { if (document.visibilityState === 'visible') doSync(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') doSync(); });
@@ -2220,7 +2223,7 @@ function rsData(c){
   const ts = testList(c).filter(t => t.name === RS.name).sort((a, b) => subSort(a.subj, b.subj));
   if (!ts.length) return null;
   const ms = ts.map(t => marksOf(t.id));
-  const base = rows(c).filter(x => ts.some((t, i) => isActive(x, t.date) || ms[i][x[0]] !== undefined));
+  const base = rows(c).filter(x => ts.some((t, i) => isActive(x, t.date) || typeof ms[i][x[0]] === 'number'));
   const list = base.map(x => {
     const per = ts.map((t, i) => ms[i][x[0]]);
     let got = 0, mx = 0; per.forEach((v, i) => { if (typeof v === 'number'){ got += v; mx += ts[i].total; } });
@@ -2549,7 +2552,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 77; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 78; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
