@@ -433,7 +433,7 @@ html:has(body.home){padding-bottom:0!important}
     <p>Developed by <b>Sohit Shaikh</b></p>
     <p>&copy; 2026 JVM CBSE &amp; FOUNDATION, Murud</p>
     <p>All rights reserved</p>
-    <p class="ver" id="ver">App version 2.3.1 &middot; Updated 17 Dec 2026</p>
+    <p class="ver" id="ver">App version 2.3.2 &middot; Updated 17 Dec 2026</p>
   </footer>
 </section>
 <section id="pickScr" class="screen" hidden>
@@ -2301,20 +2301,24 @@ async function omrUrl(id){
   const url = URL.createObjectURL(new Blob([b64ToBytes(j.b64)], {type: j.mime || 'image/jpeg'}));
   omrCache.set(id, url); return url;
 }
+const omrProbe = src => new Promise(res => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
 async function rsLoadOmr(c, r, seat){
   const box = $('omrBox'), id = (T.Z['omr' + c] || {})[r], same = () => rsStu && rsStu.c === c && rsStu.r === r && $('omrBox');
-  if (!id){ box.innerHTML = '<p class="omrmsg">The OMR sheet of this student has not been added yet.</p>'; return; }
-  try {
-    const url = await omrUrl(id); if (!same()) return;
-    box.innerHTML = `<img class="omrimg" id="omrThumb" src="${url}" alt="OMR sheet of seat ${seat}"><div class="row" style="margin-top:8px"><button class="btn" id="omrOpen" type="button">Enlarge</button><a class="btn" href="${url}" download="OMR-${seat}.jpg" style="text-align:center;text-decoration:none">Save picture</a></div>`;
-    $('omrHint').textContent = 'tap to enlarge';
-    const open = () => { $('omrBig').src = url; $('omrTitle').textContent = 'OMR sheet \u00b7 Seat ' + seat; $('omrBig').style.width = '100%'; $('omrView').hidden = false; };
-    $('omrThumb').addEventListener('click', open); $('omrOpen').addEventListener('click', open);
-  } catch(e){
-    if (!same()) return;
+  let url = null, failed = false;
+  const sUrl = 'omr/' + seat + '.jpg?v=' + APP_V;          // checked sheet saved next to the app on GitHub
+  if (await omrProbe(sUrl)) url = sUrl;
+  else if (id){ try { url = await omrUrl(id); } catch(e){ failed = true; } }
+  if (!same()) return;
+  if (!url){
+    if (!failed){ box.innerHTML = '<p class="omrmsg">The OMR sheet of this student has not been added yet.</p>'; return; }
     box.innerHTML = `<p class="omrmsg">The OMR sheet could not be loaded. Check your internet and try again.</p><button class="btn" id="omrRetry" type="button" style="width:100%">Try again</button>`;
     $('omrRetry').addEventListener('click', () => { $('omrBox').innerHTML = '<p class="omrmsg">Loading&hellip;</p>'; rsLoadOmr(c, r, seat); });
+    return;
   }
+  box.innerHTML = `<img class="omrimg" id="omrThumb" src="${url}" alt="Checked OMR sheet of seat ${seat}"><p class="hint" style="margin:6px 0 0">Green = correct answer marked. Red = wrong answer marked. Blue = the right answer.</p><div class="row" style="margin-top:8px"><button class="btn" id="omrOpen" type="button">Enlarge</button><a class="btn" href="${url}" download="OMR-${seat}.jpg" style="text-align:center;text-decoration:none">Save picture</a></div>`;
+  $('omrHint').textContent = 'tap to enlarge';
+  const open = () => { $('omrBig').src = url; $('omrTitle').textContent = 'OMR sheet \u00b7 Seat ' + seat; $('omrBig').style.width = '100%'; $('omrView').hidden = false; };
+  $('omrThumb').addEventListener('click', open); $('omrOpen').addEventListener('click', open);
 }
 let omrZoom = 100;
 $('omrPlus').addEventListener('click', () => { omrZoom = Math.min(400, omrZoom + 50); $('omrBig').style.width = omrZoom + '%'; });
@@ -2545,7 +2549,7 @@ renderMark();
 route();
 
 // ---------- self-update: the installed app checks GitHub for a newer version ----------
-const APP_V = 76; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
+const APP_V = 77; // internal build number for self-update; the version people see is in the footer (2.0.0 ...)
 let lastVerCheck = 0;
 async function checkUpdate(force){
   if (navigator.onLine === false || location.protocol === 'file:') return;
